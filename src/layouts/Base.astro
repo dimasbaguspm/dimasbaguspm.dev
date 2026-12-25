@@ -1,32 +1,51 @@
 ---
-import { getProfile } from "../lib/posts";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import JsonLd from "../components/JsonLd.astro";
+import { identity, site } from "../data/site";
 import "../styles/global.css";
 
 interface Props {
   title: string;
   description?: string;
   canonical?: string;
-  type?: "website" | "article";
   image?: string;
-  hideTopbar?: boolean;
+  type?: "website" | "article" | "profile";
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+  bodyClass?: string;
+  hideChrome?: boolean;
+  mainClass?: string;
 }
+
 const {
   title,
-  description = "Personal site of Dimas Bagus Prayogo Mukti — engineering, notes, and projects.",
+  description = site.description,
   canonical,
+  image = site.ogImage,
   type = "website",
-  image,
-  hideTopbar = false,
+  jsonLd,
+  noindex = false,
+  bodyClass = "",
+  hideChrome = false,
+  mainClass,
 } = Astro.props;
-const site = Astro.site?.toString() ?? "https://dimasbaguspm.dev";
-const canonicalUrl = new URL(canonical ?? Astro.url.pathname, site).toString();
-const profile = await getProfile();
-const ogImage = image ?? profile.avatar;
-const umamiSrc = process.env.UMAMI_SRC;
-const umamiId = process.env.UMAMI_ID;
+
+const origin = (Astro.site ?? new URL(site.url)).toString().replace(/\/$/, "");
+const cleanPath =
+  (Astro.url.pathname || "/")
+    .replace(/\/index\.html$/, "/")
+    .replace(/\.html$/, "")
+    .replace(/\/+$/, "") || "/";
+const canonicalUrl = canonical
+  ? new URL(canonical, origin).toString()
+  : cleanPath === "/"
+    ? `${origin}/`
+    : `${origin}${cleanPath}`;
+const ogImage = new URL(image, origin).toString();
+const ogLocale = "en_US";
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -35,86 +54,59 @@ const umamiId = process.env.UMAMI_ID;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" href={profile.avatar} />
-    <meta property="og:type" content={type} />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <meta name="robots" content="index, follow, max-image-preview:large" />
+    )}
+    <meta name="author" content={identity.name} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2efe5" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07120f" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${identity.name} — Notes`}
+      href="/rss.xml"
+    />
+
+    <meta property="og:type" content={type === "profile" ? "profile" : type} />
+    <meta property="og:site_name" content={identity.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={ogLocale} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="author" content={profile.name} />
-    {umamiSrc && umamiId && (
-      <script is:inline async src={umamiSrc} data-website-id={umamiId} />
-    )}
-    <script type="application/ld+json" is:inline set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": type === "article" ? "Article" : "WebSite",
-      name: title,
-      headline: title,
-      description,
-      url: canonicalUrl,
-      image: ogImage,
-      author: { "@type": "Person", name: profile.name, url: profile.blog },
-    })} />
+    <meta name="twitter:creator" content="@dimasbaguspm" />
+
+    {jsonLd && <JsonLd data={jsonLd} />}
   </head>
-  <body class="flex min-h-dvh flex-col bg-white text-neutral-900 antialiased">
-    {!hideTopbar && <Header site={site} />}
-    <main class="mx-auto w-full max-w-3xl flex-1 px-4">
+  <body class={`flex min-h-dvh flex-col antialiased ${bodyClass}`}>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
+    >
+      Skip to content
+    </a>
+    {!hideChrome && <Header />}
+    <main
+      id="main"
+      class:list={[
+        "flex-1",
+        mainClass ??
+          (hideChrome
+            ? "mx-auto w-full max-w-5xl px-5 py-10 sm:px-6"
+            : "mx-auto w-full max-w-5xl px-5 pb-14 pt-24 sm:px-6 sm:pt-28"),
+      ]}
+    >
       <slot />
     </main>
-    <Footer name={profile.name} />
-    <script is:inline type="module">
-      if (document.querySelector('.mermaid')) {
-        import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs').then(async ({ default: mermaid }) => {
-          mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
-          await mermaid.run({ querySelector: '.mermaid' });
-          // ponytail: toolbar uses native Fullscreen/Canvas — no deps, SVG scale via transform
-          document.querySelectorAll('.mermaid-wrap').forEach((wrap) => {
-            const mEl = wrap.querySelector('.mermaid');
-            const svg = mEl?.querySelector('svg');
-            if (!svg) return;
-            let scale = 1;
-            const apply = () => { svg.style.transform = `scale(${scale})`; svg.style.transformOrigin = 'top left'; };
-            const bar = document.createElement('div');
-            bar.className = 'mermaid-toolbar';
-            bar.innerHTML = '<button type="button" title="Zoom out" aria-label="Zoom out" data-a="out">−</button><button type="button" title="Zoom in" aria-label="Zoom in" data-a="in">+</button><button type="button" title="Reset" aria-label="Reset" data-a="reset">⊡</button><button type="button" title="Fullscreen" aria-label="Fullscreen" data-a="fs">⛶</button><button type="button" title="Export PNG" aria-label="Export PNG" data-a="png">↓</button>';
-            wrap.appendChild(bar);
-            bar.addEventListener('click', async (e) => {
-              const b = e.target.closest('button');
-              if (!b) return;
-              const a = b.dataset.a;
-              if (a === 'in') { scale = Math.min(3, +(scale + 0.2).toFixed(2)); apply(); }
-              else if (a === 'out') { scale = Math.max(0.4, +(scale - 0.2).toFixed(2)); apply(); }
-              else if (a === 'reset') { scale = 1; apply(); }
-              else if (a === 'fs') {
-                try { if (!document.fullscreenElement) await wrap.requestFullscreen(); else await document.exitFullscreen(); } catch { wrap.classList.toggle('is-fullscreen'); }
-              }
-              else if (a === 'png') {
-                const clone = svg.cloneNode(true);
-                clone.style.transform = '';
-                const s = new XMLSerializer().serializeToString(clone);
-                const blob = new Blob([s], { type: 'image/svg+xml' });
-                const url = URL.createObjectURL(blob);
-                const img = new Image();
-                img.onload = () => {
-                  const pad = 16;
-                  const w = img.width * 2 + pad * 2, h = img.height * 2 + pad * 2;
-                  const c = document.createElement('canvas'); c.width = w; c.height = h;
-                  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
-                  ctx.drawImage(img, pad, pad, img.width*2, img.height*2);
-                  URL.revokeObjectURL(url);
-                  const a2 = document.createElement('a'); a2.download = 'mermaid.png'; a2.href = c.toDataURL('image/png'); a2.click();
-                };
-                img.onerror = () => URL.revokeObjectURL(url);
-                img.src = url;
-              }
-            });
-          });
-        });
-      }
-    </script>
+    {!hideChrome && <Footer />}
   </body>
 </html>

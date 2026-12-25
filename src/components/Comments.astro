@@ -1,0 +1,143 @@
+---
+import { MessageCircle, Send } from "@lucide/astro";
+---
+
+<div id="comments" data-comment-slug={Astro.props.slug} class="mt-14 border-t border-rule pt-8">
+  <h2 class="eyebrow">
+    <MessageCircle class="h-4 w-4" aria-hidden="true" /> Comments
+  </h2>
+  <p class="mt-2 text-[0.8rem] text-muted">Comments are reviewed before they appear.</p>
+
+  <ul data-comment-list class="mt-5 space-y-3" aria-live="polite">
+    <li data-comment-loading class="text-sm text-muted">
+      Loading comments…
+    </li>
+  </ul>
+  <p data-comment-empty class="mt-4 hidden text-sm text-muted">
+    No comments yet.
+  </p>
+
+  <form
+    data-comment-form
+    class="panel mt-7 space-y-5 p-5 sm:p-6"
+    method="post"
+    action="/api/comments"
+  >
+    <input type="hidden" name="postSlug" value={Astro.props.slug} />
+    <input type="hidden" name="startedAt" value="" />
+    <div class="hidden" aria-hidden="true">
+      <label>
+        Website <input type="text" name="website" tabindex="-1" autocomplete="off" />
+      </label>
+    </div>
+    <label class="block text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-muted">
+      Name
+      <input
+        type="text"
+        name="name"
+        required
+        maxlength="60"
+        autocomplete="name"
+        class="field mt-1 normal-case tracking-normal"
+      />
+    </label>
+    <label class="block text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-muted">
+      Comment
+      <textarea
+        name="body"
+        required
+        maxlength="2000"
+        rows="4"
+        class="field mt-1 normal-case tracking-normal"
+      ></textarea>
+    </label>
+    <div class="flex flex-wrap items-center gap-4">
+      <button type="submit" class="btn btn-primary">
+        <Send class="h-4 w-4" aria-hidden="true" /> Post comment
+      </button>
+      <p data-comment-status role="status" class="text-sm text-muted"></p>
+    </div>
+  </form>
+</div>
+
+<script>
+  const root = document.getElementById("comments");
+  const form = root?.querySelector("[data-comment-form]") as HTMLFormElement | null;
+  if (root && form) {
+    const slug = root.dataset.commentSlug || "";
+    const list = root.querySelector("[data-comment-list]") as HTMLElement;
+    const loading = root.querySelector("[data-comment-loading]") as HTMLElement | null;
+    const empty = root.querySelector("[data-comment-empty]") as HTMLElement | null;
+    const status = root.querySelector("[data-comment-status]") as HTMLElement | null;
+    const startedAt = form.querySelector('input[name="startedAt"]') as HTMLInputElement;
+    if (startedAt) startedAt.value = String(Date.now());
+
+    const renderComments = (items: { name: string; body: string; created_at: string }[]) => {
+      loading?.remove();
+      list.replaceChildren();
+      empty?.classList.toggle("hidden", items.length > 0);
+      for (const item of items) {
+        const li = document.createElement("li");
+        li.className = "panel p-4";
+        const meta = document.createElement("p");
+        meta.className =
+          "flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-[0.1em] text-muted";
+        const name = document.createElement("span");
+        name.className = "text-ink";
+        name.textContent = item.name;
+        meta.append(name);
+        const date = new Date(`${item.created_at.replace(" ", "T")}Z`);
+        if (!Number.isNaN(date.valueOf())) {
+          const time = document.createElement("time");
+          time.className = "font-normal";
+          time.dateTime = date.toISOString();
+          time.textContent = date.toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          });
+          meta.append(time);
+        }
+        const body = document.createElement("p");
+        body.className = "mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink-soft";
+        body.textContent = item.body;
+        li.append(meta, body);
+        list.append(li);
+      }
+    };
+
+    fetch(`/api/comments?slug=${encodeURIComponent(slug)}`)
+      .then((res) => (res.ok ? res.json() : { comments: [] }))
+      .then((data) => renderComments(Array.isArray(data.comments) ? data.comments : []))
+      .catch(() => renderComments([]));
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (status) {
+        status.textContent = "Sending…";
+        status.classList.remove("text-accent");
+      }
+      const payload = Object.fromEntries(new FormData(form).entries());
+      try {
+        const res = await fetch("/api/comments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (status) status.textContent = data.error || "Could not post comment.";
+          return;
+        }
+        form.reset();
+        if (startedAt) startedAt.value = String(Date.now());
+        if (status) {
+          status.textContent = "Thanks! Your comment is waiting for review.";
+          status.classList.add("text-signal");
+        }
+      } catch {
+        if (status) status.textContent = "Network error. Please try again.";
+      }
+    });
+  }
+</script>

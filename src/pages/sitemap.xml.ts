@@ -1,32 +1,35 @@
 import type { APIRoute } from "astro";
-import { listPosts } from "../lib/posts";
-import { listProjectsByTag } from "../lib/projects";
+import { projects, site } from "../data/site";
+import { getSortedPosts, postPath, postTagPath } from "../lib/posts";
 
-export const prerender = false;
+const xmlEscape = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export const GET: APIRoute = async () => {
-  const [posts, projects] = await Promise.all([
-    listPosts(),
-    listProjectsByTag("personal-project"),
-  ]);
-  const site = "https://dimasbaguspm.dev";
-  const urls = [
-    `  <url><loc>${site}/</loc><changefreq>daily</changefreq></url>`,
-    `  <url><loc>${site}/projects</loc><changefreq>weekly</changefreq></url>`,
-    `  <url><loc>${site}/posts</loc><changefreq>daily</changefreq></url>`,
-    ...posts.map(
-      (p) =>
-        `  <url><loc>${site}/posts/${p.slug}</loc>${
-          p.pubDate ? `<lastmod>${p.pubDate}</lastmod>` : ""
-        }<changefreq>weekly</changefreq></url>`,
-    ),
+  const posts = await getSortedPosts();
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+  const today = new Date().toISOString().slice(0, 10);
+
+  const urls: string[] = [
+    `  <url><loc>${site.url}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>`,
+    `  <url><loc>${site.url}/services</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`,
+    `  <url><loc>${site.url}/cv</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
+    `  <url><loc>${site.url}/projects</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
+    `  <url><loc>${site.url}/posts</loc><lastmod>${posts[0]?.data.pubDate.toISOString().slice(0, 10) ?? today}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
     ...projects.map(
-      (r) =>
-        `  <url><loc>${site}/projects/${r.name.toLowerCase()}</loc><changefreq>weekly</changefreq></url>`,
+      (project) =>
+        `  <url><loc>${site.url}/projects/${project.slug}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
+    ),
+    ...posts.map(
+      (post) =>
+        `  <url><loc>${xmlEscape(site.url + postPath(post))}</loc><lastmod>${post.data.pubDate.toISOString().slice(0, 10)}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`,
+    ),
+    ...tags.map(
+      (tag) =>
+        `  <url><loc>${xmlEscape(site.url + postTagPath(tag))}</loc><changefreq>weekly</changefreq><priority>0.4</priority></url>`,
     ),
   ];
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
-  return new Response(xml, {
-    headers: { "Content-Type": "application/xml" },
-  });
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
 };

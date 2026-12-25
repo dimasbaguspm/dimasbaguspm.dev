@@ -1,66 +1,188 @@
 ---
+import { ArrowLeft, ArrowRight } from "@lucide/astro";
 import Base from "../../layouts/Base.astro";
-import Breadcrumb from "../../components/Breadcrumb.astro";
-import MediaLightbox from "../../components/MediaLightbox.astro";
-import Pill from "../../components/Pill.astro";
+import Comments from "../../components/Comments.astro";
 import ShareButton from "../../components/ShareButton.astro";
-import { estimateReadingTime, formatDate, getPostHistory, getProfile, readPost, renderMarkdown } from "../../lib/posts";
-export const prerender = false;
-const { slug } = Astro.params;
-const post = slug ? await readPost(slug) : null;
-if (!post) return Astro.redirect("/posts", 404);
-const html = renderMarkdown(post.body);
-const [profile, history] = await Promise.all([getProfile(), getPostHistory(slug!)]);
-const lastUpdated = history[0]?.date || post.pubDate;
-const readingTime = estimateReadingTime(post.body);
-const ogImage = new URL(
-  `/og/${post.slug}.png`,
-  Astro.site ?? "https://dimasbaguspm.dev",
-).toString();
+import { render, type CollectionEntry } from "astro:content";
+import type { GetStaticPaths } from "astro";
+import { identity, site } from "../../data/site";
+import {
+  formatDate,
+  getSortedPosts,
+  isoDate,
+  postPath,
+  postTagPath,
+  readingTime,
+} from "../../lib/posts";
+import { breadcrumbSchema, personId, websiteSchema } from "../../lib/schema";
+
+export const getStaticPaths = (async () => {
+  const posts = await getSortedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newer: posts[index - 1],
+      older: posts[index + 1],
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: CollectionEntry<"posts">;
+  newer?: CollectionEntry<"posts">;
+  older?: CollectionEntry<"posts">;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const canonical = `${site.url}${postPath(post)}`;
+const ogImage = `/og/posts/${post.id}.png`;
+const title = `${post.data.title} — ${identity.name}`;
+const published = isoDate(post.data.pubDate);
+const minutes = readingTime(post.body);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    websiteSchema(),
+    breadcrumbSchema([
+      { name: "Home", item: `${site.url}/` },
+      { name: "Notes", item: `${site.url}/posts` },
+      { name: post.data.title, item: canonical },
+    ]),
+    {
+      "@type": "BlogPosting",
+      "@id": `${canonical}#article`,
+      headline: post.data.title,
+      description: post.data.description,
+      url: canonical,
+      mainEntityOfPage: canonical,
+      datePublished: published,
+      dateModified: published,
+      image: `${site.url}${ogImage}`,
+      inLanguage: "en",
+      author: { "@id": personId },
+      publisher: { "@id": personId },
+      keywords: post.data.tags.join(", "),
+      articleSection: post.data.tags,
+    },
+  ],
+};
 ---
-<Base title={post.title} description={post.description} type="article" image={ogImage}>
-  <article class="py-4">
-    <Breadcrumb items={[{ label: "Articles", href: "/posts" }, { label: post.title }]} />
-    <header class="mt-4">
-      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{post.title}</h1>
-      <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-neutral-500">
-        <img src={profile.avatar} alt={profile.name} width="28" height="28" class="h-7 w-7 rounded-full border border-neutral-200" />
-        <span>{profile.name}</span>
-        <span class="h-1 w-1 rounded-full bg-neutral-300"></span>
-        {lastUpdated && <time datetime={lastUpdated}>{formatDate(lastUpdated)}</time>}
-        <span class="h-1 w-1 rounded-full bg-neutral-300"></span>
-        <span>{readingTime}</span>
-      </div>
-      <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-        {post.tags.length > 0 ? (
-          <ul class="flex flex-wrap gap-1.5">
-            {post.tags.map((t) => (
-              <li><Pill label={`#${t}`} /></li>
+
+<Base
+  title={title}
+  description={post.data.description}
+  canonical={canonical}
+  image={ogImage}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <nav
+      aria-label="Breadcrumb"
+      class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-muted"
+    >
+      <a href="/" class="hover:text-accent">
+        Home
+      </a>
+      <span aria-hidden="true" class="mx-1.5 text-accent">
+        /
+      </span>
+      <a href="/posts" class="hover:text-accent">
+        Notes
+      </a>
+    </nav>
+
+    <header class="mt-6 border-b border-rule pb-7">
+      <p class="eyebrow">Note · {formatDate(post.data.pubDate)}</p>
+      <h1 class="mt-3 max-w-4xl text-balance text-[clamp(2.1rem,5.2vw,3.4rem)] font-extrabold leading-[1.02] tracking-[-0.04em]">
+        {post.data.title}
+      </h1>
+    </header>
+
+    <div class="mt-8 grid gap-10 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-14">
+      <aside class="lg:sticky lg:top-28 lg:h-fit">
+        <p class="text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-muted">
+          Written by
+        </p>
+        <p class="mt-1 text-sm font-bold">{identity.name}</p>
+        <dl class="mt-4 space-y-2 text-[0.76rem] text-muted">
+          <div class="flex gap-2 border-b border-rule pb-2">
+            <dt class="w-14 shrink-0 font-extrabold uppercase tracking-[0.1em] text-[0.6rem]">
+              Date
+            </dt>
+            <dd>
+              <time datetime={published}>{formatDate(post.data.pubDate)}</time>
+            </dd>
+          </div>
+          <div class="flex gap-2 border-b border-rule pb-2">
+            <dt class="w-14 shrink-0 font-extrabold uppercase tracking-[0.1em] text-[0.6rem]">
+              Length
+            </dt>
+            <dd>{minutes}</dd>
+          </div>
+        </dl>
+        <div class="mt-4">
+          <ShareButton />
+        </div>
+        {post.data.tags.length > 0 && (
+          <ul class="mt-4 flex flex-wrap gap-x-3 gap-y-1.5" aria-label="Tags">
+            {post.data.tags.map((tag) => (
+              <li>
+                <a href={postTagPath(tag)} class="tag hover:text-accent">
+                  #{tag}
+                </a>
+              </li>
             ))}
           </ul>
-        ) : (
-          <span></span>
         )}
-        <ShareButton title={post.title} text={post.description} />
+        <p class="mt-6">
+          <a
+            href="/posts"
+            class="inline-flex items-center gap-1.5 text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-accent hover:text-ink"
+          >
+            <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" /> All notes
+          </a>
+        </p>
+      </aside>
+
+      <div class="min-w-0 max-w-3xl">
+        <div class="prose">
+          <Content />
+        </div>
+
+        <nav
+          aria-label="More notes"
+          class="no-print mt-12 flex flex-wrap justify-between gap-4 border-t border-rule pt-5 text-sm"
+        >
+          {older ? (
+            <a
+              href={postPath(older)}
+              class="inline-flex max-w-[48%] items-start gap-1.5 text-[0.8rem] font-semibold text-accent underline"
+            >
+              <ArrowLeft class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {older.data.title}
+            </a>
+          ) : (
+            <span></span>
+          )}
+          {newer ? (
+            <a
+              href={postPath(newer)}
+              class="ml-auto inline-flex max-w-[48%] items-start justify-end gap-1.5 text-right text-[0.8rem] font-semibold text-accent underline"
+            >
+              {newer.data.title}
+              <ArrowRight class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          ) : (
+            <span></span>
+          )}
+        </nav>
+
+        <Comments slug={post.id} />
       </div>
-    </header>
-    <div class="prose-simple mt-8" set:html={html} />
-    <MediaLightbox />
-    {history.length > 0 && (
-      <section class="mt-8 border-t border-neutral-200 pt-4">
-        <h2 class="text-xs font-semibold uppercase tracking-wide text-neutral-500">History · v{history.length}</h2>
-        <p class="mt-1 text-xs text-neutral-500">{history.length} version{history.length > 1 ? "s" : ""}{history.length > 3 ? " · last 3" : ""} · latest {formatDate(history[0].date)}</p>
-        <ol class="mt-2 space-y-1.5">
-          {history.slice(0, 3).map((v, i) => (
-            <li class="flex items-baseline gap-2 text-xs">
-              <a href={v.url} target="_blank" rel="noreferrer" class="font-mono text-[11px] text-accent hover:underline">{v.shortSha}</a>
-              <span class="flex-1 truncate text-neutral-700">{v.message}</span>
-              <time datetime={v.date} class="shrink-0 text-[11px] text-neutral-500">{formatDate(v.date)}</time>
-              {i === 0 && <span class="rounded bg-neutral-900 px-1.5 py-0.5 text-[10px] leading-none text-white">v{history.length}</span>}
-            </li>
-          ))}
-        </ol>
-      </section>
-    )}
+    </div>
   </article>
 </Base>

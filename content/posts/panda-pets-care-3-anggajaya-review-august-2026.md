@@ -37,9 +37,9 @@ Here are the images from inside the clinic, Casper and Hoki in Stela's care:
 
 And two short clips from the visits:
 
-![Casper at Panda Pets and Care 3](https://s3-api.dimasbaguspm.dev/personal/cats-casper-clinic.mp4)
+<video controls preload="metadata" playsinline src="https://s3-api.dimasbaguspm.dev/personal/cats-casper-clinic.mp4">Casper at Panda Pets and Care 3</video>
 
-![Hoki at Panda Pets and Care 3](https://s3-api.dimasbaguspm.dev/personal/cats-hoki-clinic.mp4)
+<video controls preload="metadata" playsinline src="https://s3-api.dimasbaguspm.dev/personal/cats-hoki-clinic.mp4">Hoki at Panda Pets and Care 3</video>
 
 If you bring a cat in for one thing, expect them to suggest the steps that make that one thing safer. Listen to Stela. The advice costs more up front, but the cats end up better for it.
 

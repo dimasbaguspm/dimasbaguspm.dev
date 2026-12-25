@@ -1,0 +1,192 @@
+---
+import { ArrowRight, Boxes, Mail, Monitor, Plus, ServerCog } from "@lucide/astro";
+import Base from "../layouts/Base.astro";
+import SectionHead from "../components/SectionHead.astro";
+import { identity, services, site } from "../data/site";
+import { breadcrumbSchema, personSchema, websiteSchema } from "../lib/schema";
+
+const title = `Services — ${identity.name}`;
+const description =
+  "Web apps and dashboards, backend and API engineering, and self-hosted delivery support for growing businesses.";
+const canonical = `${site.url}/services`;
+const serviceIcons = {
+  "web-apps": Monitor,
+  "backend-apis": ServerCog,
+  "self-hosted-delivery": Boxes,
+} as const;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    websiteSchema(),
+    breadcrumbSchema([
+      { name: "Home", item: `${site.url}/` },
+      { name: "Services", item: canonical },
+    ]),
+    {
+      "@type": "OfferCatalog",
+      name: "Services",
+      url: canonical,
+      provider: personSchema(),
+      itemListElement: services.map((service, index) => ({
+        "@type": "Offer",
+        position: index + 1,
+        itemOffered: {
+          "@type": "Service",
+          name: service.title,
+          description: service.summary,
+          provider: { "@id": `${site.url}/#person` },
+          areaServed: "Worldwide",
+          url: `${canonical}#${service.slug}`,
+        },
+      })),
+    },
+  ],
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  canonical={canonical}
+  image="/og/services.png"
+  jsonLd={jsonLd}
+>
+  <nav
+    aria-label="Breadcrumb"
+    class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-muted"
+  >
+    <a href="/" class="hover:text-accent">
+      Home
+    </a>
+    <span aria-hidden="true" class="mx-1.5 text-accent">
+      /
+    </span>
+    <span aria-current="page" class="text-ink">
+      Services
+    </span>
+  </nav>
+
+  <header class="mt-6 grid gap-5 border-b border-rule pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
+    <div>
+      <p class="eyebrow">What I can help with</p>
+      <h1 class="mt-3 text-[clamp(2.4rem,6.5vw,4rem)] font-extrabold leading-[0.98] tracking-[-0.04em]">
+        Services
+      </h1>
+      <p class="mt-4 max-w-2xl text-[1rem] leading-relaxed text-ink-soft">
+        Focused builds, ongoing backend support, or embedded delivery alongside your team.
+      </p>
+    </div>
+    <a href={`mailto:${identity.email}?subject=Project%20inquiry`} class="btn btn-primary w-fit">
+      Start a project <ArrowRight class="h-4 w-4" aria-hidden="true" />
+    </a>
+  </header>
+
+  <div class="mt-8 space-y-5">
+    {services.map((service, index) => {
+      const Icon = serviceIcons[service.slug as keyof typeof serviceIcons] ?? Monitor;
+      return (
+        <section
+          id={service.slug}
+          aria-labelledby={`${service.slug}-heading`}
+          class:list={["panel p-5 sm:p-7", index === 0 && "panel-accent"]}
+        >
+          <div class="grid gap-5 lg:grid-cols-[5rem_1fr] lg:gap-8">
+            <div class="flex items-center gap-3 lg:flex-col lg:items-start">
+              <span
+                class="flex h-12 w-12 items-center justify-center border border-rule-strong bg-[var(--signal-soft)] text-signal"
+                style="border-radius: 12px 0 12px 0"
+              >
+                <Icon class="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span class="text-[0.7rem] font-extrabold tracking-[0.14em] text-muted">
+                0{index + 1}
+              </span>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h2
+                  id={`${service.slug}-heading`}
+                  class="text-xl font-extrabold tracking-tight sm:text-2xl"
+                >
+                  {service.title}
+                </h2>
+                <p class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-accent">
+                  {service.tagline}
+                </p>
+              </div>
+              <p class="mt-2 max-w-3xl text-[0.98rem] leading-relaxed text-ink-soft">
+                {service.summary}
+              </p>
+              <p class="mt-2 text-sm text-muted">
+                <strong class="font-bold text-ink">Best for:</strong> {service.audience}
+              </p>
+              <ul class="mt-5 grid gap-2.5 sm:grid-cols-3">
+                {service.deliverables.map((item) => (
+                  <li class="flex items-baseline gap-2 border-t border-rule pt-2.5 text-[0.88rem] leading-snug">
+                    <Plus class="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  <section class="mt-16" aria-labelledby="process-heading">
+    <SectionHead num="02" title="How we can work together" id="process-heading" />
+    <ol class="mt-7 grid gap-5 md:grid-cols-3">
+      <li class="panel panel-accent p-5">
+        <p class="text-[2.2rem] font-extrabold leading-none tracking-[-0.04em] text-accent">01</p>
+        <h3 class="mt-4 text-[1rem] font-extrabold">Short call</h3>
+        <p class="mt-1.5 text-[0.86rem] leading-relaxed text-muted">
+          We talk about the problem, constraints, and whether I am the right fit.
+        </p>
+      </li>
+      <li class="panel p-5">
+        <p class="text-[2.2rem] font-extrabold leading-none tracking-[-0.04em] text-signal">02</p>
+        <h3 class="mt-4 text-[1rem] font-extrabold">Scope & plan</h3>
+        <p class="mt-1.5 text-[0.86rem] leading-relaxed text-muted">
+          You get a written scope, milestones, and a clear estimate before work starts.
+        </p>
+      </li>
+      <li class="panel p-5">
+        <p class="text-[2.2rem] font-extrabold leading-none tracking-[-0.04em] text-accent">03</p>
+        <h3 class="mt-4 text-[1rem] font-extrabold">Build & hand over</h3>
+        <p class="mt-1.5 text-[0.86rem] leading-relaxed text-muted">
+          Regular progress updates, then deployment and documentation your team can own.
+        </p>
+      </li>
+    </ol>
+  </section>
+
+  <section
+    class="relative mt-16 overflow-hidden border border-[#1f4236] bg-[#04100c] p-6 text-[#e9f1ea] sm:p-9"
+    style="border-radius: 0 28px 0 28px"
+  >
+    <div class="relative z-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div>
+        <p class="eyebrow text-[#ff9159]">Open channel</p>
+        <h2 class="mt-3 text-[clamp(1.8rem,4vw,2.4rem)] font-extrabold leading-[1.02] tracking-[-0.035em]">
+          Tell me about your project
+        </h2>
+        <p class="mt-3 max-w-lg text-sm leading-relaxed text-[#b7cbc0]">
+          Include a short description and your rough timeline. I usually reply within one business
+          day.
+        </p>
+        <a
+          href={`mailto:${identity.email}?subject=Project%20inquiry`}
+          class="mt-5 inline-flex items-center gap-2 text-[0.95rem] font-extrabold tracking-tight text-[#ff9159] underline decoration-1 underline-offset-4 hover:text-[#ffb48d] sm:text-xl"
+        >
+          <Mail class="h-4 w-4" aria-hidden="true" />
+          {identity.email}
+        </a>
+      </div>
+      <a href={`mailto:${identity.email}?subject=Project%20inquiry`} class="btn btn-primary w-fit">
+        Email me <ArrowRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+    </div>
+  </section>
+</Base>

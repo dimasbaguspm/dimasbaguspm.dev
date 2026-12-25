@@ -1,0 +1,25 @@
+---
+interface Props {
+  num: string;
+  title: string;
+  id?: string;
+  href?: string;
+  linkLabel?: string;
+}
+
+const { num, title, id, href, linkLabel } = Astro.props;
+---
+
+<div class="section-head">
+  <span class="num">{num}</span>
+  <h2 id={id}>{title}</h2>
+  <span class="chart-rule" aria-hidden="true"></span>
+  {href && linkLabel && (
+    <a
+      href={href}
+      class="shrink-0 text-[0.72rem] font-bold uppercase tracking-[0.12em] text-accent underline decoration-1 underline-offset-4 hover:text-ink"
+    >
+      {linkLabel} →
+    </a>
+  )}
+</div>

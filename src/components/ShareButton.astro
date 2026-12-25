@@ -1,48 +1,41 @@
 ---
-import { Share2 } from "lucide-astro";
-interface Props {
-  title?: string;
-  text?: string;
-}
-const { title, text } = Astro.props;
+import { Share2 } from "@lucide/astro";
 ---
+
 <button
   type="button"
-  data-share-btn
-  data-title={title}
-  data-text={text}
-  class="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
-  aria-label="Share"
+  data-share
+  class="inline-flex items-center gap-1.5 rounded-[2px] border border-rule px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-muted transition-colors hover:border-accent hover:text-accent"
 >
-  <Share2 class="h-3.5 w-3.5" />
-  Share
+  <Share2 class="h-3.5 w-3.5" aria-hidden="true" />
+  <span data-share-label>Share</span>
 </button>
 
 <script>
-  for (const btn of document.querySelectorAll("[data-share-btn]")) {
-    btn.addEventListener("click", async () => {
-      const el = btn as HTMLElement;
-      const title = el.dataset.title || document.title;
-      const text = el.dataset.text || "";
-      const url = window.location.href;
-      const original = el.textContent;
-      const setTemp = (msg: string) => {
-        el.textContent = msg;
-        setTimeout(() => (el.textContent = original), 1500);
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-share]")) {
+    button.addEventListener("click", async () => {
+      const data = { title: document.title, url: window.location.href };
+      const label = button.querySelector("[data-share-label]");
+      const flash = (text: string) => {
+        if (!label) return;
+        label.textContent = text;
+        window.setTimeout(() => {
+          label.textContent = "Share";
+        }, 1500);
       };
       if (navigator.share) {
         try {
-          await navigator.share({ title, text, url });
+          await navigator.share(data);
           return;
-        } catch (e) {
-          if ((e as DOMException)?.name === "AbortError") return;
+        } catch (error) {
+          if ((error as DOMException)?.name === "AbortError") return;
         }
       }
       try {
-        await navigator.clipboard.writeText(url);
-        setTemp("Copied!");
+        await navigator.clipboard.writeText(data.url);
+        flash("Copied");
       } catch {
-        window.prompt("Copy link:", url);
+        window.prompt("Copy link:", data.url);
       }
     });
   }

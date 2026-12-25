@@ -1,0 +1,28 @@
+---
+import GeoScene from "./GeoScene.astro";
+---
+
+<div class="geo-scene" data-geo-scene aria-hidden="true">
+  <GeoScene />
+  <canvas class="geo-canvas" data-geo-canvas></canvas>
+</div>
+
+<script>
+  const root = document.querySelector("[data-geo-scene]");
+  const canvas = root?.querySelector("[data-geo-canvas]") as HTMLCanvasElement | null;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (root && canvas && !reduce.matches) {
+    const boot = async () => {
+      try {
+        const { initTerrain } = await import("../scripts/terrain");
+        if (!reduce.matches) initTerrain(canvas);
+      } catch (error) {
+        // WebGL unavailable: the static SVG scene underneath stays visible.
+        console.warn("3D terrain scene unavailable:", error);
+      }
+    };
+    if (document.readyState === "complete") window.setTimeout(boot, 60);
+    else window.addEventListener("load", () => window.setTimeout(boot, 60), { once: true });
+  }
+</script>

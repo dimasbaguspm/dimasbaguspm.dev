@@ -1,0 +1,77 @@
+---
+import Base from "../../../layouts/Base.astro";
+import PostList from "../../../components/PostList.astro";
+import type { GetStaticPaths } from "astro";
+import { identity, site } from "../../../data/site";
+import { getSortedPosts, type Post } from "../../../lib/posts";
+import { breadcrumbSchema, websiteSchema } from "../../../lib/schema";
+
+export const getStaticPaths = (async () => {
+  const posts = await getSortedPosts();
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts.filter((post) => post.data.tags.includes(tag)),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  tag: string;
+  posts: Post[];
+}
+
+const { tag, posts } = Astro.props;
+const canonical = `${site.url}/posts/tag/${tag}`;
+const title = `#${tag} — Notes — ${identity.name}`;
+const description = `Notes tagged #${tag} on dimasbaguspm.dev.`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    websiteSchema(),
+    breadcrumbSchema([
+      { name: "Home", item: `${site.url}/` },
+      { name: "Notes", item: `${site.url}/posts` },
+      { name: `#${tag}`, item: canonical },
+    ]),
+  ],
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  canonical={canonical}
+  image="/og/posts.png"
+  jsonLd={jsonLd}
+>
+  <nav
+    aria-label="Breadcrumb"
+    class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-muted"
+  >
+    <a href="/" class="hover:text-accent">
+      Home
+    </a>
+    <span aria-hidden="true" class="mx-1 text-accent">
+      /
+    </span>
+    <a href="/posts" class="hover:text-accent">
+      Notes
+    </a>
+    <span aria-hidden="true" class="mx-1 text-accent">
+      /
+    </span>
+    <span aria-current="page" class="text-ink">
+      #{tag}
+    </span>
+  </nav>
+  <div class="mt-6">
+    <PostList
+      title={`Notes tagged #${tag} (${posts.length})`}
+      description="Browse all notes or pick another tag."
+      posts={posts}
+    />
+  </div>
+</Base>

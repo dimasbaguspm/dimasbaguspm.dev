@@ -1,14 +1,9 @@
-# build output
-dist/
-# dependencies
 node_modules/
-# astro
+dist/
 .astro/
-# env
 .env
-.env.*
-!.env.example
-# os
+data/
+*.db
+*.db-shm
+*.db-wal
 .DS_Store
-# devenv state
-.devenv/

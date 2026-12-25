@@ -1,0 +1,185 @@
+---
+import { Download } from "@lucide/astro";
+import Base from "../layouts/Base.astro";
+import {
+  certifications,
+  education,
+  experience,
+  featuredProjects,
+  identity,
+  languages,
+  services,
+  site,
+  skills,
+} from "../data/site";
+import { breadcrumbSchema, profilePageSchema, websiteSchema } from "../lib/schema";
+
+const title = `CV — ${identity.name}`;
+const description = `${identity.name}, ${identity.role}. ${identity.summary}`;
+const canonical = `${site.url}/cv`;
+const pdfPath = "/cv.pdf";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    websiteSchema(),
+    breadcrumbSchema([
+      { name: "Home", item: `${site.url}/` },
+      { name: "CV", item: canonical },
+    ]),
+    profilePageSchema(canonical),
+  ],
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  canonical={canonical}
+  image="/og/cv.png"
+  bodyClass="cv-page"
+  jsonLd={jsonLd}
+>
+  <div class="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
+    <nav
+      aria-label="Breadcrumb"
+      class="text-[0.66rem] font-bold uppercase tracking-[0.14em] text-muted"
+    >
+      <a href="/" class="hover:text-accent">
+        Home
+      </a>
+      <span aria-hidden="true" class="mx-1 text-accent">
+        /
+      </span>
+      <span aria-current="page" class="text-ink">
+        CV
+      </span>
+    </nav>
+    <a href={pdfPath} download="Dimas-Bagus-Prayogo-Mukti-CV.pdf" class="btn btn-primary">
+      Download CV (PDF) <Download class="h-4 w-4" aria-hidden="true" />
+    </a>
+  </div>
+
+  <article class="cv-main mx-auto max-w-4xl" aria-label="Curriculum vitae">
+    <div class="cv-sheet">
+      <header>
+        <p class="eyebrow mb-2">Curriculum vitae</p>
+        <h1 class="text-2xl font-extrabold tracking-[-0.02em] sm:text-[1.75rem]">
+          {identity.name}
+        </h1>
+        <p class="mt-0.5 text-[0.95rem] font-semibold text-accent">{identity.role}</p>
+        <p class="mt-1.5 text-xs leading-relaxed text-muted">
+          {identity.location} · {identity.email} ·{" "}
+          <a href={identity.links[1].href} class="underline">
+            {identity.links[1].href.replace(/^https?:\/\/(www\.)?/, "")}
+          </a>{" "}
+          ·{" "}
+          <a href={identity.links[0].href} class="underline">
+            {identity.links[0].href.replace(/^https?:\/\//, "")}
+          </a>{" "}
+          ·{" "}
+          <a href={site.url} class="underline">
+            dimasbaguspm.dev
+          </a>
+        </p>
+      </header>
+
+      <section aria-labelledby="cv-summary">
+        <h2 id="cv-summary">Summary</h2>
+        <p class="mt-2 text-[0.94rem] leading-relaxed">{identity.summary}</p>
+      </section>
+
+      <section aria-labelledby="cv-services">
+        <h2 id="cv-services">Services</h2>
+        <ul class="mt-2 space-y-1.5 text-[0.94rem]">
+          {services.map((service) => (
+            <li>
+              <strong class="font-semibold">{service.title}</strong> — {service.summary}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="cv-experience">
+        <h2 id="cv-experience">Experience</h2>
+        {experience.map((company) => (
+          <div class="cv-entry mt-3.5">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+              <p class="text-[0.96rem] font-bold">
+                {company.company}
+                {company.context && (
+                  <span class="font-normal text-muted"> — {company.context}</span>
+                )}
+              </p>
+              <p class="text-xs text-muted">{company.period}</p>
+            </div>
+            <p class="text-xs text-muted">{company.location}</p>
+            {company.roles.map((role) => (
+              <div class="cv-role mt-2">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <p class="text-[0.94rem] font-semibold">{role.title}</p>
+                  <p class="text-xs text-muted">{role.period}</p>
+                </div>
+                <ul class="cv-bullets">
+                  {role.bullets.map((bullet) => (
+                    <li>{bullet}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="cv-skills">
+        <h2 id="cv-skills">Skills</h2>
+        <dl class="mt-2 space-y-1 text-[0.92rem]">
+          {skills.map((group) => (
+            <div class="grid gap-0.5 sm:grid-cols-[7.5rem_1fr] sm:gap-3">
+              <dt class="font-semibold">{group.group}</dt>
+              <dd>{group.items.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="cv-projects">
+        <h2 id="cv-projects">Projects</h2>
+        <ul class="mt-2 space-y-1.5 text-[0.92rem]">
+          {featuredProjects.map((project) => (
+            <li>
+              <strong class="font-semibold">{project.name}</strong> — {project.summary}{" "}
+              <span class="text-muted">({project.stack.join(", ")})</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="cv-education">
+        <h2 id="cv-education">Education</h2>
+        {education.map((item) => (
+          <div class="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 text-[0.93rem]">
+            <p>
+              <strong class="font-semibold">
+                {item.degree}, {item.field}
+              </strong>{" "}
+              — {item.institution}
+            </p>
+            <p class="text-xs text-muted">{item.period}</p>
+          </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="cv-certifications">
+        <h2 id="cv-certifications">Certifications</h2>
+        <p class="mt-2 text-[0.92rem]">{certifications.join(" · ")}</p>
+      </section>
+
+      <section aria-labelledby="cv-languages">
+        <h2 id="cv-languages">Languages</h2>
+        <p class="mt-2 text-[0.92rem]">
+          {languages.map((lang) => `${lang.name} (${lang.level})`).join(" · ")}
+        </p>
+      </section>
+    </div>
+  </article>
+</Base>

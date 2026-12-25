@@ -1,0 +1,231 @@
+---
+import Base from "../layouts/Base.astro";
+import { identity } from "../data/site";
+---
+
+<Base title={`Admin — ${identity.name}`} description="Admin" noindex hideChrome>
+  <div class="mx-auto max-w-2xl py-8">
+    <p class="text-xs font-bold uppercase tracking-[0.14em] text-muted">Admin</p>
+    <h1 class="mt-2 text-2xl font-extrabold tracking-tight">Comments</h1>
+    <p class="mt-2 text-sm text-muted">
+      Sign in with the allowed Google account to review comments.
+    </p>
+
+    <div data-admin-app class="mt-6">
+      <p data-admin-status class="text-sm text-muted">
+        Checking session…
+      </p>
+      <button
+        type="button"
+        data-signin
+        class="mt-4 hidden rounded bg-accent px-3.5 py-2 text-sm font-semibold text-paper transition-opacity hover:opacity-90"
+      >
+        Sign in with Google
+      </button>
+    </div>
+
+    <section data-admin-panel class="mt-8 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-muted">
+          Signed in as <strong data-admin-email class="text-ink"></strong>
+        </p>
+        <div class="flex items-center gap-3 text-sm">
+          <a href="/" class="text-accent underline">
+            View site
+          </a>
+          <button type="button" data-signout class="text-muted underline hover:text-ink">
+            Sign out
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center gap-2 text-sm" role="tablist" aria-label="Comment filter">
+        <button
+          type="button"
+          data-filter="pending"
+          aria-selected="true"
+          class="rounded border border-rule px-3 py-1.5 font-semibold aria-selected:border-accent aria-selected:text-accent"
+        >
+          Pending
+        </button>
+        <button
+          type="button"
+          data-filter="all"
+          aria-selected="false"
+          class="rounded border border-rule px-3 py-1.5 font-semibold aria-selected:border-accent aria-selected:text-accent"
+        >
+          All
+        </button>
+        <span data-admin-count class="ml-auto text-xs text-muted"></span>
+      </div>
+
+      <ul data-admin-list class="mt-5 space-y-4"></ul>
+      <p data-admin-empty class="mt-5 hidden text-sm text-muted">
+        Nothing here.
+      </p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  interface CommentRow {
+    id: number;
+    post_slug: string;
+    name: string;
+    body: string;
+    approved: number;
+    created_at: string;
+  }
+
+  const app = document.querySelector("[data-admin-app]") as HTMLElement | null;
+  if (app) {
+    const statusEl = app.querySelector("[data-admin-status]") as HTMLElement;
+    const signinBtn = app.querySelector("[data-signin]") as HTMLButtonElement;
+    const panel = document.querySelector("[data-admin-panel]") as HTMLElement;
+    const emailEl = panel.querySelector("[data-admin-email]") as HTMLElement;
+    const signoutBtn = panel.querySelector("[data-signout]") as HTMLButtonElement;
+    const listEl = panel.querySelector("[data-admin-list]") as HTMLElement;
+    const emptyEl = panel.querySelector("[data-admin-empty]") as HTMLElement;
+    const countEl = panel.querySelector("[data-admin-count]") as HTMLElement;
+    const filterBtns = Array.from(panel.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+    let filter: "pending" | "all" = "pending";
+
+    const setStatus = (text: string) => {
+      statusEl.textContent = text;
+      statusEl.classList.remove("hidden");
+    };
+
+    const loadComments = async () => {
+      const res = await fetch(`/api/admin/comments?status=${filter}`, {
+        credentials: "same-origin",
+      });
+      if (!res.ok) {
+        listEl.replaceChildren();
+        emptyEl.classList.remove("hidden");
+        emptyEl.textContent = "Could not load comments.";
+        return;
+      }
+      const data = (await res.json()) as { comments: CommentRow[] };
+      const comments = data.comments ?? [];
+      listEl.replaceChildren();
+      countEl.textContent = `${comments.length} comment${comments.length === 1 ? "" : "s"}`;
+      emptyEl.classList.toggle("hidden", comments.length > 0);
+      if (comments.length === 0) emptyEl.textContent = "Nothing here.";
+
+      for (const comment of comments) {
+        const li = document.createElement("li");
+        li.className = "rounded border border-rule bg-surface p-4";
+
+        const head = document.createElement("div");
+        head.className = "flex flex-wrap items-baseline justify-between gap-2 text-xs text-muted";
+        const who = document.createElement("p");
+        who.className = "font-semibold text-ink";
+        who.textContent = comment.name;
+        const where = document.createElement("p");
+        where.textContent = `${comment.post_slug} · ${comment.created_at}${comment.approved ? " · approved" : " · pending"}`;
+        head.append(who, where);
+
+        const body = document.createElement("p");
+        body.className = "mt-2 whitespace-pre-wrap text-sm leading-relaxed";
+        body.textContent = comment.body;
+
+        const actions = document.createElement("div");
+        actions.className = "mt-3 flex gap-3 text-sm";
+        if (!comment.approved) {
+          const approve = document.createElement("button");
+          approve.type = "button";
+          approve.className = "font-semibold text-accent underline";
+          approve.textContent = "Approve";
+          approve.addEventListener("click", () => act(`/api/admin/comments/${comment.id}/approve`));
+          actions.append(approve);
+        }
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "text-muted underline hover:text-ink";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", () => {
+          if (window.confirm("Delete this comment?"))
+            act(`/api/admin/comments/${comment.id}/delete`);
+        });
+        actions.append(remove);
+
+        li.append(head, body, actions);
+        listEl.append(li);
+      }
+    };
+
+    const act = async (url: string) => {
+      const res = await fetch(url, { method: "POST", credentials: "same-origin" });
+      if (!res.ok) window.alert("Action failed. Please refresh and try again.");
+      await loadComments();
+    };
+
+    const showPanel = async (email: string) => {
+      statusEl.classList.add("hidden");
+      signinBtn.classList.add("hidden");
+      panel.classList.remove("hidden");
+      emailEl.textContent = email;
+      await loadComments();
+    };
+
+    const boot = async () => {
+      try {
+        const res = await fetch("/api/admin/me", { credentials: "same-origin" });
+        const data = (await res.json()) as { configured?: boolean; email?: string | null };
+        if (!data.configured) {
+          setStatus("Admin is not configured on this server yet.");
+          return;
+        }
+        if (data.email) {
+          await showPanel(data.email);
+          return;
+        }
+        setStatus("Sign in to manage comments.");
+        signinBtn.classList.remove("hidden");
+      } catch {
+        setStatus("Could not reach the admin API.");
+      }
+    };
+
+    signinBtn.addEventListener("click", async () => {
+      signinBtn.disabled = true;
+      try {
+        const res = await fetch("/api/auth/sign-in/social", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ provider: "google", callbackURL: "/admin" }),
+        });
+        const data = (await res.json()) as { url?: string };
+        if (data.url) {
+          window.location.href = data.url;
+          return;
+        }
+        setStatus("Could not start Google sign-in.");
+      } catch {
+        setStatus("Could not start Google sign-in.");
+      }
+      signinBtn.disabled = false;
+    });
+
+    signoutBtn.addEventListener("click", async () => {
+      await fetch("/api/auth/sign-out", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: "{}",
+      });
+      window.location.reload();
+    });
+
+    for (const btn of filterBtns) {
+      btn.addEventListener("click", () => {
+        filter = btn.dataset.filter === "all" ? "all" : "pending";
+        for (const b of filterBtns) b.setAttribute("aria-selected", String(b === btn));
+        loadComments();
+      });
+    }
+
+    boot();
+  }
+</script>

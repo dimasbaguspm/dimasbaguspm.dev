@@ -1,0 +1,235 @@
+---
+import type { GetStaticPaths } from "astro";
+import GeoScene from "../../components/GeoScene.astro";
+import { identity, projects, site } from "../../data/site";
+import { formatDate, getSortedPosts, readingTime } from "../../lib/posts";
+import "../../styles/global.css";
+
+export const getStaticPaths = (async () => {
+  const posts = await getSortedPosts();
+  const pages = [
+    {
+      path: "home",
+      kind: "Personal site",
+      title: identity.name,
+      subtitle: identity.headline,
+      meta: `${identity.role} · ${identity.location}`,
+    },
+    {
+      path: "services",
+      kind: "Services",
+      title: "Services",
+      subtitle:
+        "Web apps and dashboards, backend and API engineering, and self-hosted delivery support.",
+      meta: identity.name,
+    },
+    {
+      path: "cv",
+      kind: "CV",
+      title: identity.name,
+      subtitle: `${identity.role} — 6 years building scalable web software and backend systems.`,
+      meta: `${identity.location} · ${identity.email}`,
+    },
+    {
+      path: "projects",
+      kind: "Projects",
+      title: "Projects",
+      subtitle: "Self-hosted tools, developer utilities, and libraries.",
+      meta: identity.name,
+    },
+    {
+      path: "posts",
+      kind: "Notes",
+      title: "Notes",
+      subtitle: "Honest writing on software, self-hosted tools, and everyday life.",
+      meta: identity.name,
+    },
+  ];
+  return [
+    ...pages.map((page) => ({ params: { path: page.path }, props: page })),
+    ...posts.map((post) => ({
+      params: { path: `posts/${post.id}` },
+      props: {
+        path: `posts/${post.id}`,
+        kind: "Article",
+        title: post.data.title,
+        subtitle: post.data.description,
+        meta: `${formatDate(post.data.pubDate)} · ${readingTime(post.body)}`,
+      },
+    })),
+    ...projects.map((project) => ({
+      params: { path: `projects/${project.slug}` },
+      props: {
+        path: `projects/${project.slug}`,
+        kind: "Project",
+        title: project.name,
+        subtitle: project.summary,
+        meta: project.stack.join(" · "),
+      },
+    })),
+  ];
+}) satisfies GetStaticPaths;
+
+interface Props {
+  path: string;
+  kind: string;
+  title: string;
+  subtitle: string;
+  meta: string;
+}
+
+const { kind, title, subtitle, meta } = Astro.props;
+const titleSize = title.length > 72 ? 46 : title.length > 46 ? 54 : 64;
+const sub = subtitle.length > 175 ? `${subtitle.slice(0, 172).trimEnd()}…` : subtitle;
+const host = new URL(site.url).host;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>
+      {title} — {identity.name}
+    </title>
+  </head>
+  <body>
+    <div class="og-card">
+      <div class="geo-scene">
+        <GeoScene />
+      </div>
+      <div class="og-top">
+        <span class="og-name">{identity.name}</span>
+        <span class="og-host">{host}</span>
+      </div>
+      <div class="og-body">
+        <p class="og-kind">{kind}</p>
+        <h1 style={`font-size:${titleSize}px`}>{title}</h1>
+        <p class="og-sub">{sub}</p>
+      </div>
+      <div class="og-bottom">
+        <span>{meta}</span>
+        <span class="og-coord">07°47′S · 110°22′E</span>
+      </div>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  html,
+  body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    margin: 0;
+    background: #04100c;
+  }
+
+  .og-card {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 1200px;
+    height: 630px;
+    padding: 48px 64px 40px;
+    overflow: hidden;
+    color: #e9f1ea;
+    background:
+      radial-gradient(70% 55% at 84% 18%, rgba(255, 145, 89, 0.16) 0%, transparent 60%),
+      radial-gradient(80% 70% at 12% 72%, rgba(106, 217, 193, 0.13) 0%, transparent 55%),
+      linear-gradient(180deg, #04100c 0%, #071b16 44%, #0b241d 76%, #071713 100%);
+    border-top: 10px solid #ff9159;
+  }
+
+  .og-card .geo-art {
+    height: 62%;
+    bottom: -48px;
+  }
+
+  .og-card .geo-sat-float {
+    animation: none;
+  }
+
+  .og-card .geo-sat-position {
+    transform: translate(1030px, 188px) rotate(-16deg);
+  }
+
+  .og-top,
+  .og-body,
+  .og-bottom {
+    position: relative;
+    z-index: 2;
+  }
+
+  .og-top,
+  .og-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    font-size: 20px;
+    color: #9cb5a8;
+  }
+
+  .og-name {
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 17px;
+    color: #e9f1ea;
+  }
+
+  .og-host {
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #ff9159;
+  }
+
+  .og-body {
+    max-width: 1010px;
+  }
+
+  .og-kind {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #ff9159;
+  }
+
+  .og-body h1 {
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: #e9f1ea;
+  }
+
+  .og-sub {
+    margin: 16px 0 0;
+    max-width: 740px;
+    font-size: 22px;
+    line-height: 1.4;
+    color: #b7cbc0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .og-bottom {
+    padding-top: 16px;
+    border-top: 1px solid rgba(233, 241, 234, 0.18);
+    font-size: 17px;
+  }
+
+  .og-coord {
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: #7f9a8d;
+  }
+</style>

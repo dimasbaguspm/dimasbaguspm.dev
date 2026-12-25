@@ -1,65 +1,510 @@
 ---
+import {
+  Anchor,
+  ArrowRight,
+  ArrowUpRight,
+  Boxes,
+  BrainCircuit,
+  Briefcase,
+  Languages,
+  Layers,
+  MapPin,
+  Monitor,
+  Rocket,
+  ServerCog,
+  Smartphone,
+  Sparkles,
+  Users,
+} from "@lucide/astro";
 import Base from "../layouts/Base.astro";
-import ProjectCard from "../components/ProjectCard.astro";
-import { formatDate, getProfile, listPosts } from "../lib/posts";
-import { listProjectsByTag } from "../lib/projects";
-export const prerender = false;
-const [profile, posts, projects] = await Promise.all([
-  getProfile(),
-  listPosts(),
-  listProjectsByTag("personal-project"),
-]);
-const ogImage = new URL(
-  "/og/home.png",
-  Astro.site ?? "https://dimasbaguspm.dev",
-).toString();
+import HeroScene from "../components/HeroScene.astro";
+import SectionHead from "../components/SectionHead.astro";
+import BrandIcon from "../components/BrandIcon.astro";
+import {
+  differentiators,
+  experience,
+  featuredProjects,
+  identity,
+  services,
+  site,
+  skills,
+  testimonials,
+} from "../data/site";
+import { formatDate, getSortedPosts, isoDate, postPath, readingTime } from "../lib/posts";
+import { personSchema, profilePageSchema, websiteSchema } from "../lib/schema";
+
+const allPosts = await getSortedPosts();
+const posts = allPosts.slice(0, 3);
+const canonical = `${site.url}/`;
+const title = `${identity.name} — ${identity.role}`;
+const hasReviews = testimonials.length > 0;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [personSchema(), websiteSchema(), profilePageSchema(canonical)],
+};
+
+const experienceSnapshot = experience.slice(0, 3);
+const notesNum = hasReviews ? "07" : "06";
+
+const serviceIcons = {
+  "web-apps": Monitor,
+  "backend-apis": ServerCog,
+  "self-hosted-delivery": Boxes,
+} as const;
+
+const whyIcons = [Anchor, Users, Layers, BrainCircuit] as const;
+
+const skillIcons: Record<string, typeof Monitor> = {
+  Frontend: Monitor,
+  Backend: ServerCog,
+  Mobile: Smartphone,
+  "AI & Practices": Sparkles,
+};
+
+const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
+  GitHub: "github",
+  LinkedIn: "linkedin",
+  X: "x",
+};
+
+const serviceSpans = ["md:col-span-5", "md:col-span-4", "md:col-span-3"];
+const projectSpans = ["md:col-span-7", "md:col-span-5", "md:col-span-5", "md:col-span-7"];
 ---
-<Base title={profile.name} description={profile.bio ?? undefined} image={ogImage} hideTopbar>
-  <section class="flex flex-col items-center py-4 text-center">
-    <img
-      src={profile.avatar}
-      width={128}
-      height={128}
-      alt={profile.name}
-      class="h-32 w-32 rounded-full border border-neutral-200 sm:h-36 sm:w-36"
-    />
-    <h1 class="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{profile.name}</h1>
-    <p class="mt-3 max-w-xl text-neutral-600">{profile.bio}</p>
+
+<Base
+  title={title}
+  description={identity.headline}
+  canonical={canonical}
+  image="/og/home.png"
+  type="profile"
+  jsonLd={jsonLd}
+  mainClass="flex-1"
+>
+  <section class="hero" aria-labelledby="intro-heading">
+    <HeroScene />
+    <div class="hero-inner mx-auto w-full max-w-5xl px-5 pb-72 pt-28 sm:px-6 sm:pb-72 sm:pt-32 lg:pb-80">
+      <div class="grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] lg:items-start">
+        <div>
+          <div class="hero-coords flex flex-wrap items-center gap-x-4 gap-y-1.5 lg:hidden">
+            <span class="inline-flex items-center gap-1.5">
+              <MapPin class="h-3.5 w-3.5 text-[#ff9159]" aria-hidden="true" />
+              {identity.location}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span
+                class="pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-[#ff9159]"
+                aria-hidden="true"
+              ></span>
+              {identity.availability}
+            </span>
+          </div>
+
+          <p class="eyebrow mt-8 text-[#ff9159] lg:mt-0">{identity.role}</p>
+          <h1
+            id="intro-heading"
+            class="mt-3 text-balance text-[clamp(2.5rem,7.6vw,5rem)] font-extrabold leading-[0.94] tracking-[-0.045em] text-[#e9f1ea]"
+          >
+            {identity.name}
+          </h1>
+          <p class="hero-copy mt-6 max-w-2xl text-[1.05rem] leading-relaxed sm:text-lg">
+            {identity.headline}
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href={`mailto:${identity.email}?subject=Project%20inquiry`} class="btn btn-primary">
+              Start a project <ArrowRight class="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a href="/cv" class="btn btn-ghost">
+              View CV
+            </a>
+          </div>
+          <div class="hero-links mt-7 flex flex-wrap gap-x-5 gap-y-2">
+            {identity.links.map((link) => (
+              <a href={link.href} target="_blank" rel="noreferrer me">
+                <BrandIcon name={socialIcons[link.label] ?? "github"} class="h-3.5 w-3.5" />
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <aside class="hero-readout corner-ticks hidden lg:block" aria-label="Field status">
+          <p class="text-[0.62rem] font-extrabold uppercase tracking-[0.18em] text-[#ff9159]">
+            Field status
+          </p>
+          <ul class="mt-4 space-y-4">
+            <li class="flex items-start gap-3">
+              <span
+                class="pulse-dot mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-[#ff9159]"
+                aria-hidden="true"
+              ></span>
+              <div>
+                <p class="text-[0.6rem] font-bold uppercase tracking-[0.14em] text-[#9cb5a8]">
+                  Availability
+                </p>
+                <p class="mt-0.5 text-[0.86rem] leading-snug text-[#e9f1ea]">
+                  {identity.availability}
+                </p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-[#6ad9c1]" aria-hidden="true" />
+              <div>
+                <p class="text-[0.6rem] font-bold uppercase tracking-[0.14em] text-[#9cb5a8]">
+                  Base
+                </p>
+                <p class="mt-0.5 text-[0.86rem] leading-snug text-[#e9f1ea]">
+                  {identity.location} · remote worldwide
+                </p>
+              </div>
+            </li>
+          </ul>
+          <dl class="mt-5 grid grid-cols-3 gap-3 border-t border-white/12 pt-4">
+            <div>
+              <dt class="text-[0.6rem] font-bold uppercase tracking-[0.12em] text-[#9cb5a8]">
+                Years
+              </dt>
+              <dd class="mt-0.5 text-xl font-extrabold tabular-nums text-[#e9f1ea]">06</dd>
+            </div>
+            <div>
+              <dt class="text-[0.6rem] font-bold uppercase tracking-[0.12em] text-[#9cb5a8]">
+                At SoftwareSeni
+              </dt>
+              <dd class="mt-0.5 text-xl font-extrabold tabular-nums text-[#e9f1ea]">05</dd>
+            </div>
+            <div>
+              <dt class="text-[0.6rem] font-bold uppercase tracking-[0.12em] text-[#9cb5a8]">
+                Languages
+              </dt>
+              <dd class="mt-0.5 text-xl font-extrabold tabular-nums text-[#e9f1ea]">03</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </div>
   </section>
 
-  <section>
-    <h2 class="text-xl font-semibold">Latest articles ({posts.length})</h2>
-    <ul class="mt-4">
-      {posts.slice(0, 5).map((a) => (
-        <li class="flex flex-col py-2 sm:flex-row sm:items-baseline sm:gap-3">
-          <a href={`/posts/${a.slug}`} class="hover:underline">{a.title}</a>
-          {a.pubDate && (
-            <time datetime={a.pubDate} class="text-sm text-neutral-500">
-              {formatDate(a.pubDate)}
-            </time>
-          )}
-        </li>
-      ))}
-    </ul>
-    <a href="/posts" class="mt-3 inline-block font-medium text-accent hover:underline">
-      All articles
-    </a>
-  </section>
+  <div class="stat-strip lg:hidden">
+    <div class="mx-auto grid w-full max-w-5xl grid-cols-3 gap-3 px-5 py-4 sm:px-6">
+      <div class="stat flex items-center gap-2.5">
+        <Rocket class="hidden h-4 w-4 shrink-0 text-accent sm:block" aria-hidden="true" />
+        <div>
+          <p class="stat-value">06</p>
+          <p class="stat-label">Years</p>
+        </div>
+      </div>
+      <div class="stat flex items-center gap-2.5">
+        <Briefcase class="hidden h-4 w-4 shrink-0 text-accent sm:block" aria-hidden="true" />
+        <div>
+          <p class="stat-value">05</p>
+          <p class="stat-label">At SoftwareSeni</p>
+        </div>
+      </div>
+      <div class="stat flex items-center gap-2.5">
+        <Languages class="hidden h-4 w-4 shrink-0 text-accent sm:block" aria-hidden="true" />
+        <div>
+          <p class="stat-value">03</p>
+          <p class="stat-label">Languages</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <section class="mt-12">
-    <h2 class="text-xl font-semibold">Projects ({projects.length})</h2>
-    <p class="mt-1 text-sm text-neutral-500">Personal projects, straight from GitHub</p>
-    {projects.length > 0 ? (
-      <ul class="mt-4 grid gap-3 sm:grid-cols-2">
-        {projects.slice(0, 6).map((repo) => <ProjectCard repo={repo} />)}
-      </ul>
-    ) : (
-      <p class="mt-4 text-sm text-neutral-500">
-        Nothing tagged yet — add the <code class="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">personal-project</code> topic to a repo.
-      </p>
+  <div class="mx-auto w-full max-w-5xl px-5 pb-20 pt-14 sm:px-6 sm:pt-16">
+    <section aria-labelledby="services-heading">
+      <SectionHead
+        num="01"
+        title="Services"
+        id="services-heading"
+        href="/services"
+        linkLabel="All services"
+      />
+      <div class="mt-7 grid gap-5 md:grid-cols-12">
+        {services.map((service, index) => {
+          const Icon = serviceIcons[service.slug as keyof typeof serviceIcons] ?? Monitor;
+          return (
+            <a
+              href={`/services#${service.slug}`}
+              class:list={[
+                "panel panel-accent group flex flex-col p-5 transition-all duration-200 hover:-translate-y-1 hover:border-accent sm:p-6",
+                serviceSpans[index],
+              ]}
+            >
+              <div class="flex items-start justify-between">
+                <span
+                  class="flex h-11 w-11 items-center justify-center border border-rule-strong bg-[var(--signal-soft)] text-signal"
+                  style="border-radius: 10px 0 10px 0"
+                >
+                  <Icon class="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span class="text-[0.66rem] font-extrabold tracking-[0.14em] text-muted">
+                  0{index + 1}
+                </span>
+              </div>
+              <h3 class="mt-5 text-[1.05rem] font-extrabold leading-snug tracking-tight group-hover:text-accent">
+                {service.title}
+              </h3>
+              <p class="mt-2 text-[0.86rem] leading-relaxed text-muted">{service.tagline}</p>
+              <span class="mt-6 inline-flex items-center gap-1.5 text-[0.64rem] font-extrabold uppercase tracking-[0.14em] text-accent">
+                Explore{" "}
+                <ArrowUpRight
+                  class="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <section aria-labelledby="why-heading" class="mt-20">
+      <SectionHead num="02" title="Why work with me" id="why-heading" />
+      <div class="mt-7 grid gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <p class="text-[1.5rem] font-extrabold leading-[1.12] tracking-[-0.03em]">
+            Built for teams that need software to hold up.
+          </p>
+          <p class="mt-3 text-[0.9rem] leading-relaxed text-muted">
+            Six years across product teams and long client engagements.
+          </p>
+          <a href="/cv" class="btn btn-ghost mt-5">
+            View CV <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+        <ul class="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:col-span-8">
+          {differentiators.map((item, index) => {
+            const Icon = whyIcons[index] ?? Anchor;
+            return (
+              <li class="border-t border-rule pt-4">
+                <div class="flex items-center justify-between">
+                  <Icon class="h-5 w-5 text-accent" aria-hidden="true" />
+                  <span class="text-[0.64rem] font-extrabold tracking-[0.14em] text-muted">
+                    0{index + 1}
+                  </span>
+                </div>
+                <h3 class="mt-3 text-[0.98rem] font-extrabold">{item.title}</h3>
+                <p class="mt-1.5 text-[0.86rem] leading-relaxed text-muted">{item.text}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="experience-heading" class="mt-20">
+      <SectionHead
+        num="03"
+        title="Experience"
+        id="experience-heading"
+        href="/cv"
+        linkLabel="Full CV"
+      />
+      <ol class="mt-6">
+        {experienceSnapshot.map((company, index) => {
+          const role = company.roles[0];
+          return (
+            <li class="grid gap-1.5 border-b border-rule py-5 transition-colors hover:bg-[color-mix(in_srgb,var(--signal-soft)_45%,transparent)] sm:grid-cols-[11rem_1fr_auto] sm:items-baseline sm:gap-6">
+              <p class="text-[0.68rem] font-extrabold uppercase tracking-[0.1em] text-accent tabular-nums">
+                {role.period}
+              </p>
+              <div>
+                <h3 class="text-[1.05rem] font-extrabold tracking-tight">{role.title}</h3>
+                <p class="mt-0.5 text-[0.86rem] text-muted">
+                  {company.company} · {company.location}
+                </p>
+              </div>
+              <span
+                class="text-[1.6rem] font-extrabold leading-none tracking-tight text-rule-strong"
+                aria-hidden="true"
+              >
+                0{index + 1}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <section aria-labelledby="projects-heading" class="mt-20">
+      <SectionHead
+        num="04"
+        title="Projects"
+        id="projects-heading"
+        href="/projects"
+        linkLabel="All projects"
+      />
+      <div class="mt-7 grid gap-5 md:grid-cols-12">
+        {featuredProjects.map((project, index) => (
+          <a
+            href={`/projects/${project.slug}`}
+            class:list={[
+              "panel group flex flex-col justify-between p-5 transition-all duration-200 hover:-translate-y-1 hover:border-accent sm:p-6",
+              projectSpans[index],
+              index === 0 && "panel-accent",
+            ]}
+          >
+            <div>
+              <div class="flex items-start justify-between gap-4">
+                <span class="tag">{project.stack.join(" / ")}</span>
+                <ArrowUpRight
+                  class="h-4 w-4 shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal"
+                  aria-hidden="true"
+                />
+              </div>
+              <h3 class="mt-4 text-[1.5rem] font-extrabold leading-[1.05] tracking-[-0.035em] group-hover:text-accent sm:text-[1.7rem]">
+                {project.name}
+              </h3>
+              <p class="mt-2 max-w-xl text-[0.9rem] leading-relaxed text-muted">
+                {project.summary}
+              </p>
+            </div>
+            <p class="mt-7 inline-flex items-center gap-2 text-[0.64rem] font-extrabold uppercase tracking-[0.14em] text-signal">
+              Open project <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+            </p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="skills-heading" class="mt-20">
+      <SectionHead num="05" title="Skills" id="skills-heading" />
+      <div class="panel mt-7 grid gap-px overflow-hidden bg-rule sm:grid-cols-2 lg:grid-cols-4">
+        {skills.map((group) => {
+          const Icon = skillIcons[group.group] ?? Sparkles;
+          return (
+            <div class="bg-surface p-5">
+              <p class="flex items-center gap-2 text-[0.66rem] font-extrabold uppercase tracking-[0.14em] text-accent">
+                <Icon class="h-3.5 w-3.5" aria-hidden="true" />
+                {group.group}
+              </p>
+              <p class="mt-3 text-[0.85rem] leading-relaxed text-ink-soft">
+                {group.items.join(" · ")}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
+    {hasReviews && (
+      <section aria-labelledby="reviews-heading" class="mt-20">
+        <SectionHead num="06" title="Client reviews" id="reviews-heading" />
+        <ul class="mt-7 grid gap-5 sm:grid-cols-2">
+          {testimonials.map((review) => (
+            <li class="panel p-5">
+              <blockquote class="text-[0.95rem] leading-relaxed text-ink-soft">
+                “{review.quote}”
+              </blockquote>
+              <p class="mt-3 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted">
+                — {review.author}, {review.role}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
     )}
-    <a href="/projects" class="mt-4 inline-block font-medium text-accent hover:underline">
-      All projects
-    </a>
-  </section>
+
+    <section aria-labelledby="notes-heading" class="mt-20">
+      <SectionHead
+        num={notesNum}
+        title="Notes"
+        id="notes-heading"
+        href="/posts"
+        linkLabel={`All ${allPosts.length} notes`}
+      />
+      <div class="mt-7 grid gap-5 lg:grid-cols-12">
+        {posts[0] && (
+          <a
+            href={postPath(posts[0])}
+            class="panel panel-accent group flex flex-col justify-between p-6 transition-all duration-200 hover:-translate-y-1 hover:border-accent lg:col-span-7"
+          >
+            <div>
+              <p class="eyebrow">Latest note</p>
+              <h3 class="mt-4 text-balance text-2xl font-extrabold leading-[1.1] tracking-[-0.03em] group-hover:text-accent">
+                {posts[0].data.title}
+              </h3>
+              <p class="mt-3 text-[0.92rem] leading-relaxed text-muted">
+                {posts[0].data.description}
+              </p>
+            </div>
+            <div class="mt-7 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.66rem] font-extrabold uppercase tracking-[0.12em]">
+              <time datetime={isoDate(posts[0].data.pubDate)} class="text-signal">
+                {formatDate(posts[0].data.pubDate)}
+              </time>
+              <span class="text-muted">{readingTime(posts[0].body)}</span>
+              <span class="inline-flex items-center gap-1.5 text-accent">
+                Read note <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </div>
+          </a>
+        )}
+        <div class="grid content-start gap-6 lg:col-span-5">
+          {posts.slice(1).map((post) => (
+            <a href={postPath(post)} class="group border-t border-rule pt-4">
+              <div class="flex items-center justify-between gap-3 text-[0.64rem] font-extrabold uppercase tracking-[0.12em]">
+                <time datetime={isoDate(post.data.pubDate)} class="text-signal">
+                  {formatDate(post.data.pubDate)}
+                </time>
+                <span class="text-muted">{readingTime(post.body)}</span>
+              </div>
+              <h3 class="mt-2 text-[1.05rem] font-bold leading-snug tracking-tight group-hover:text-accent">
+                {post.data.title}
+              </h3>
+              <p class="mt-1.5 line-clamp-2 text-[0.86rem] leading-relaxed text-muted">
+                {post.data.description}
+              </p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="relative mt-20 overflow-hidden border border-[#1f4236] bg-[#04100c] p-6 text-[#e9f1ea] sm:p-10"
+      style="border-radius: 0 28px 0 28px"
+    >
+      <svg
+        class="pointer-events-none absolute inset-y-0 right-0 h-full w-1/2 opacity-40"
+        viewBox="0 0 600 320"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <g fill="none" stroke="#6ad9c1" stroke-width="1">
+          <path d="M0 250 Q110 200 220 238 T440 224 T600 246" opacity="0.5" />
+          <path d="M0 278 Q120 232 240 268 T470 254 T600 274" opacity="0.4" />
+          <path d="M0 306 Q130 266 260 298 T500 286 T600 302" opacity="0.3" />
+        </g>
+        <g fill="none" stroke="#ff9159" stroke-width="1" opacity="0.55">
+          <circle cx="420" cy="120" r="34" stroke-dasharray="4 6" />
+          <circle cx="420" cy="120" r="74" opacity="0.55" />
+          <path d="M420 88v64M388 120h64" />
+        </g>
+      </svg>
+      <div class="relative z-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div>
+          <p class="eyebrow text-[#ff9159]">Open channel</p>
+          <h2 class="mt-3 text-[clamp(1.8rem,4vw,2.5rem)] font-extrabold leading-[1.02] tracking-[-0.035em]">
+            Have a project in mind?
+          </h2>
+          <p class="mt-3 max-w-lg text-sm leading-relaxed text-[#b7cbc0]">
+            Tell me what you are building. I usually reply within one business day.
+          </p>
+          <a
+            href={`mailto:${identity.email}?subject=Project%20inquiry`}
+            class="mt-5 inline-flex items-center gap-2 text-[0.95rem] font-extrabold tracking-tight text-[#ff9159] underline decoration-1 underline-offset-4 hover:text-[#ffb48d] sm:text-xl"
+          >
+            {identity.email}
+            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+        <a
+          href={`mailto:${identity.email}?subject=Project%20inquiry`}
+          class="btn btn-primary w-fit"
+        >
+          Start a project <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  </div>
 </Base>
