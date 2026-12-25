@@ -261,6 +261,22 @@
 }
 
 /* Ambient persistent background */
+.site-header,
+main,
+.site-footer {
+  z-index: 1;
+  position: relative;
+}
+.site-header {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 50;
+}
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
 .sensing-bg {
   position: fixed;
   inset: 0;
@@ -278,7 +294,6 @@
 .sensing-bg-vignette {
   display: none;
 }
-.site-header,
 main,
 .site-footer {
   position: relative;
@@ -577,5 +592,45 @@ main,
   a {
     color: inherit !important;
     text-decoration: none !important;
+  }
+}
+
+/* cursor glow */
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 320px;
+  margin-left: -160px;
+  margin-top: -160px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(180, 210, 195, 0.22) 0%,
+    rgba(180, 210, 195, 0.1) 28%,
+    rgba(180, 210, 195, 0) 72%
+  );
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: transform;
+  mix-blend-mode: multiply;
+}
+@media (prefers-color-scheme: dark) {
+  .cursor-glow {
+    background: radial-gradient(
+      circle,
+      rgba(160, 200, 185, 0.16) 0%,
+      rgba(160, 200, 185, 0.07) 28%,
+      rgba(160, 200, 185, 0) 72%
+    );
+    mix-blend-mode: screen;
+  }
+}
+@media (pointer: coarse) {
+  .cursor-glow {
+    display: none;
   }
 }

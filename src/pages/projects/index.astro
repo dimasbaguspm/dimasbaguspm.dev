@@ -116,4 +116,55 @@ const jsonLd = {
       </li>
     ))}
   </ul>
+
+  <section
+    class="relative mt-16 overflow-hidden border border-rule bg-surface/90 p-8 sm:p-10"
+    style="border-radius: 28px 6px 28px 6px"
+  >
+    <div class="pointer-events-none absolute inset-0 opacity-60" aria-hidden="true">
+      <svg
+        class="absolute -right-10 -bottom-8 h-64 w-[34rem] text-[rgba(111,143,127,0.35)]"
+        viewBox="0 0 600 260"
+        fill="none"
+      >
+        <path
+          d="M-10 210C90 170 140 240 240 200S430 120 520 170s120 90 120 90"
+          stroke="currentColor"
+          stroke-width="1"
+        />
+        <path
+          d="M-10 170C90 130 140 200 240 160S430 80 520 130s120 90 120 90"
+          stroke="currentColor"
+          stroke-width="1"
+        />
+        <path
+          d="M-10 130C90 90 140 160 240 120S430 40 520 90s120 90 120 90"
+          stroke="currentColor"
+          stroke-width="1"
+        />
+        <circle cx="430" cy="132" r="5" fill="currentColor" opacity=".7" />
+        <circle cx="430" cy="132" r="22" stroke="currentColor" stroke-width="1" opacity=".6" />
+      </svg>
+    </div>
+    <div class="relative">
+      <p class="eyebrow">Open to collaboration</p>
+      <h2 class="mt-4 max-w-2xl text-[clamp(1.8rem,4vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
+        Want to build something together?
+      </h2>
+      <p class="mt-4 max-w-xl text-[1rem] leading-relaxed text-muted">
+        If a project here sparks an idea, send a message and let’s talk it through.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <a href={`mailto:${identity.email}?subject=Collaboration`} class="btn btn-primary">
+          Say hello <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+        <a
+          href={`mailto:${identity.email}`}
+          class="text-sm font-medium text-muted underline decoration-1 underline-offset-4 hover:text-ink"
+        >
+          {identity.email}
+        </a>
+      </div>
+    </div>
+  </section>
 </Base>

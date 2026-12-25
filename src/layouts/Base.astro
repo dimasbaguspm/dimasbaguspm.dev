@@ -1,6 +1,7 @@
 ---
 import Header from "../components/Header.astro";
 import SensingBackground from "../components/SensingBackground.astro";
+import CursorGlow from "../components/CursorGlow.astro";
 import { ClientRouter } from "astro:transitions";
 import Footer from "../components/Footer.astro";
 import JsonLd from "../components/JsonLd.astro";
@@ -92,6 +93,7 @@ const ogLocale = "en_US";
   </head>
   <body class={`flex min-h-dvh flex-col antialiased ${bodyClass}`}>
     <SensingBackground />
+    <CursorGlow />
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
@@ -106,7 +108,7 @@ const ogLocale = "en_US";
         mainClass ??
           (hideChrome
             ? "mx-auto w-full max-w-5xl px-5 py-10 sm:px-6"
-            : "mx-auto w-full max-w-5xl px-5 pb-14 pt-24 sm:px-6 sm:pt-28"),
+            : "mx-auto w-full max-w-5xl px-5 pb-14 pt-28 sm:px-6 sm:pt-32"),
       ]}
     >
       <slot />

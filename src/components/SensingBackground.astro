@@ -32,12 +32,14 @@
 
     function resize() {
       state.dpr = Math.min(window.devicePixelRatio || 1, 2);
-      state.w = window.innerWidth;
-      state.h = window.innerHeight;
+      const vv = window.visualViewport;
+      state.w = Math.ceil(vv?.width || window.innerWidth);
+      state.h = Math.ceil((vv?.height || window.innerHeight) + 280);
       c.width = Math.floor(state.w * state.dpr);
       c.height = Math.floor(state.h * state.dpr);
       c.style.width = state.w + "px";
       c.style.height = state.h + "px";
+      draw();
     }
 
     function draw() {
@@ -139,6 +141,7 @@
     resize();
     draw();
     window.addEventListener("resize", resize, { passive: true });
+    window.visualViewport?.addEventListener("resize", resize, { passive: true });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stop();
       else start();

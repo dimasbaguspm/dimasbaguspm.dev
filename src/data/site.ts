@@ -9,10 +9,12 @@ export interface Link {
 export interface Service {
   slug: string;
   title: string;
-  summary: string;
   tagline: string;
+  summary: string;
   deliverables: string[];
   audience: string;
+  relatedProjectSlugs: string[];
+  relatedTags: string[];
 }
 
 export interface ExperienceRole {
@@ -49,7 +51,7 @@ export interface Testimonial {
 export const site = {
   url: "https://dimasbaguspm.dev",
   description:
-    "Dimas Bagus Prayogo Mukti — Software Developer Team Leader in Yogyakarta. Web apps, backend systems, and self-hosted tools for growing businesses.",
+    "Dimas Bagus Prayogo Mukti - Product Engineer in Yogyakarta. Web apps, backend systems, and self-hosted tools for growing businesses.",
   ogImage: "/og/home.png",
 };
 
@@ -57,9 +59,9 @@ export const identity = {
   name: "Dimas Bagus Prayogo Mukti",
   shortName: "Dimas Mukti",
   handle: "dimasbaguspm",
-  role: "Software Developer Team Leader",
+  role: "Professional Product Engineer",
   headline:
-    "Software developer and team leader building web apps, backend systems, and self-hosted tools for growing businesses.",
+    "Helping businesses grow through digital solutions that run faster, work better, and bring real results - from performance tuning to revenue-focused product improvements.",
   location: "Yogyakarta, Indonesia",
   timezone: "Asia/Jakarta",
   availability: "Open for freelance projects and consulting",
@@ -70,67 +72,166 @@ export const identity = {
     { label: "X", href: "https://x.com/dimasbaguspm" },
   ],
   summary:
-    "Software developer with 6 years of experience building scalable, efficient software with React, Node, PHP, Go, Flutter, and Angular. I lead a development team at SoftwareSeni and build independent B2B SaaS APIs and open-source developer tools. Comfortable working with or without AI-assisted workflows, ready to support your business needs.",
+    "Software developer with 6 years of experience helping teams build web apps, backends, and tools they can rely on. Leads a team of 10+ developers, from junior to senior, through mentoring, assisting, directing, and supporting. Strong focus on clear communication, honest collaboration, and steady follow-through.",
 };
 
 export const services: Service[] = [
   {
     slug: "web-apps",
     title: "Web Apps & Dashboards",
-    tagline: "Web apps, dashboards, and internal tools.",
-    summary:
-      "Responsive, accessible web apps and internal tools built with React, Angular, and Node.",
+    tagline: "Turn ideas into tools people can actually use.",
+    summary: "Build web apps and dashboards that help teams work faster and make better decisions.",
     deliverables: [
-      "Responsive web apps and internal dashboards",
-      "Accessible, internationalized interfaces",
-      "Shared UI libraries and API explorers",
+      "Business dashboards and internal tools",
+      "Customer-facing web apps",
+      "Clean interfaces that are easy to use",
     ],
-    audience: "Teams replacing desktop tools or spreadsheets with a reliable web product.",
+    audience: "Teams that need a practical digital product to support daily work or customers.",
+    relatedProjectSlugs: ["spenicle", "noxis", "manhes"],
+    relatedTags: ["astro", "writing"],
   },
   {
     slug: "backend-apis",
     title: "Backend & API Engineering",
-    tagline: "APIs, integrations, and data workflows.",
-    summary:
-      "APIs, integrations, and data workflows in Node, Go, and PHP that stay simple to run and own.",
+    tagline: "Keep your product running smoothly behind the scenes.",
+    summary: "Build the systems, APIs, and data flows that keep a product stable as it grows.",
     deliverables: [
-      "REST APIs and service integrations",
-      "Data workflows and automation",
-      "Performance and reliability improvements",
+      "APIs and system integrations",
+      "Data and workflow automation",
+      "A solid base for new features",
     ],
-    audience: "Businesses that need a dependable backend behind their product.",
+    audience: "Businesses that need a reliable system behind their product.",
+    relatedProjectSlugs: ["noxis", "spenicle", "manhes"],
+    relatedTags: ["astro"],
   },
   {
-    slug: "self-hosted-delivery",
-    title: "Self-Hosted Tools & Delivery",
-    tagline: "Self-hosted apps and delivery support.",
+    slug: "performance-growth",
+    title: "Performance Assessment",
+    tagline: "Find what slows the product down and what blocks growth.",
     summary:
-      "Self-hosted apps, developer tooling, and practical delivery support from prototype to production.",
+      "Review speed, user flow, and technical bottlenecks to improve performance and support better business results.",
     deliverables: [
-      "Self-hosted, privacy-first tools",
-      "Deployment, monitoring, and production debugging",
-      "AI-assisted development where it helps — not by default",
+      "Speed and performance review",
+      "Conversion and user-flow improvements",
+      "Clear recommendations for digital growth",
     ],
-    audience: "Teams that want to keep control of their data and infrastructure.",
+    audience: "Teams losing users to slow pages, clunky flows, or missed digital opportunities.",
+    relatedProjectSlugs: ["uncover64", "syntaxdiff"],
+    relatedTags: ["review"],
+  },
+  {
+    slug: "team-leadership",
+    title: "Developer Team Leadership",
+    tagline: "Help a team move in the same direction.",
+    summary: "Hands-on leadership for developers, with clear communication and steady delivery.",
+    deliverables: [
+      "Leading 10+ junior to senior developers",
+      "Mentoring, assisting, directing, and supporting",
+      "Planning, reviews, and team coordination",
+    ],
+    audience: "Teams that need clearer direction and healthier collaboration.",
+    relatedProjectSlugs: ["versaur"],
+    relatedTags: ["life"],
+  },
+  {
+    slug: "mentorship",
+    title: "Mentorship",
+    tagline: "Help developers grow with practical guidance.",
+    summary:
+      "Support developers with real-world guidance, feedback, and confidence to take on bigger work.",
+    deliverables: [
+      "One-on-one or team mentoring",
+      "Code review and learning guidance",
+      "Career and skill growth support",
+    ],
+    audience: "Developers or teams who want to grow faster with the right support.",
+    relatedProjectSlugs: ["versaur", "syntaxdiff"],
+    relatedTags: ["writing"],
+  },
+  {
+    slug: "monitoring-reliability",
+    title: "Monitoring & Reliability",
+    tagline: "Catch problems before users feel them.",
+    summary: "Set up monitoring and checks so issues are found early and fixed with confidence.",
+    deliverables: [
+      "Monitoring and alert setup",
+      "Error tracking and health checks",
+      "Better release confidence",
+    ],
+    audience: "Products that need fewer surprises after launch.",
+    relatedProjectSlugs: ["noxis", "bundlestate"],
+    relatedTags: ["review"],
+  },
+  {
+    slug: "qa-engineering",
+    title: "QA Engineering",
+    tagline: "Ship with fewer bugs and more confidence.",
+    summary: "Set up a practical testing process so issues are caught before customers see them.",
+    deliverables: [
+      "Test plans and regression checks",
+      "Manual and automated QA flows",
+      "Release-ready quality checks",
+    ],
+    audience: "Teams that want to move fast without breaking trust.",
+    relatedProjectSlugs: ["syntaxdiff", "bundlestate"],
+    relatedTags: ["writing"],
+  },
+  {
+    slug: "security-review",
+    title: "Security & Penetration Review",
+    tagline: "Spot weak points before they become real problems.",
+    summary: "Review common security risks and help tighten the product before issues reach users.",
+    deliverables: [
+      "Penetration testing and risk review",
+      "Vulnerability checks and fix guidance",
+      "Safer release practices",
+    ],
+    audience: "Businesses that handle user data and want peace of mind.",
+    relatedProjectSlugs: ["syntaxdiff", "uncover64"],
+    relatedTags: ["review"],
+  },
+  {
+    slug: "deployment",
+    title: "Deployment",
+    tagline: "Get your product online without the server headaches.",
+    summary:
+      "Deploy and manage client projects on a managed VPS, with a setup that stays simple, stable, and easy to maintain.",
+    deliverables: [
+      "VPS setup and deployment",
+      "Domain, SSL, and environment configuration",
+      "Ongoing updates and basic maintenance",
+    ],
+    audience:
+      "Clients who want their project deployed and managed without handling server work themselves.",
+    relatedProjectSlugs: ["noxis", "spenicle"],
+    relatedTags: ["review", "writing"],
   },
 ];
 
 export const differentiators = [
   {
-    title: "6 years in production",
-    text: "Product work and long-running client engagements, including UK stakeholders at Reapit.",
+    title: "Leadership that keeps work moving",
+    text: "Experience leading 10+ developers, from junior to senior, through mentoring, assisting, directing, and supporting.",
   },
   {
-    title: "Lead developer, not just a coder",
-    text: "I lead developers, run demos, and keep delivery moving from scope to release.",
+    title: "Clear communication",
+    text: "Comfortable working with clients, teammates, and stakeholders so everyone stays aligned.",
   },
   {
-    title: "Full-stack with infrastructure sense",
-    text: "From React frontends to Go and Node backends, deployment, and monitoring.",
+    title: "Comfortable working in English",
+    text: "Can collaborate and communicate clearly in English with local and international teams.",
   },
   {
-    title: "AI-assisted, not AI-dependent",
-    text: "Comfortable with or without LLM tooling, so the workflow fits your codebase.",
+    title: "Easy to plug into existing work",
+    text: "Can continue an ongoing project or jump into an older codebase and make it better.",
+  },
+  {
+    title: "Built for real business use",
+    text: "Focus on solutions that improve performance, support growth, and solve the right problem.",
+  },
+  {
+    title: "Hands-on from start to finish",
+    text: "From planning and building to release and follow-up, the work stays practical and dependable.",
   },
 ];
 
@@ -153,32 +254,60 @@ export const skills = [
   },
   {
     group: "Mobile",
-    items: ["Flutter"],
+    items: ["React Native", "Flutter", "Kotlin"],
   },
   {
-    group: "AI & Practices",
+    group: "DevOps",
     items: [
-      "Large Language Models (LLM)",
-      "AI-assisted development",
-      "Forward Deployed Engineering (FDE)",
-      "Mentoring",
-      "Post-deployment monitoring",
+      "Docker",
+      "Terraform",
+      "Jenkins",
+      "CI/CD",
+      "Docker Swarm",
+      "Dokploy",
+      "Coolify",
+      "Cloudflare Tunnel",
     ],
+  },
+  {
+    group: "Monitoring",
+    items: ["Grafana", "Kibana", "Prometheus", "Loki", "Alloy", "pprof"],
+  },
+  {
+    group: "Database",
+    items: ["MySQL", "MariaDB", "PostgreSQL", "MongoDB", "DuckDB"],
   },
 ];
 
 export const experience: Experience[] = [
   {
+    company: "Grab",
+    context: "Contractor via SoftwareSeni",
+    location: "Indonesia",
+    period: "Feb 2026 – Present",
+    roles: [
+      {
+        title: "Senior Software Developer",
+        period: "Feb 2026 – Present",
+        current: true,
+        bullets: [
+          "Build and improve software solutions used at scale.",
+          "Work closely with product and engineering teams to deliver reliable features.",
+        ],
+      },
+    ],
+  },
+  {
     company: "SoftwareSeni",
     location: "Yogyakarta, Indonesia",
-    period: "Dec 2021 – Present · 5 yrs 1 mo",
+    period: "Dec 2021 - Present",
     roles: [
       {
         title: "Lead Software Developer",
-        period: "Mar 2025 – Present",
+        period: "Mar 2025 - Present",
         current: true,
         bullets: [
-          "Lead a team of software developers across feature delivery, code reviews, and mentoring.",
+          "Lead a team of 10+ developers, from junior to senior, through mentoring, assisting, directing, and supporting.",
           "Own technical planning and day-to-day development for web projects.",
           "Collaborate with stakeholders to turn requirements into shipped features.",
         ],
@@ -202,6 +331,26 @@ export const experience: Experience[] = [
     ],
   },
   {
+    company: "Reapit",
+    context: "Contractor via SoftwareSeni",
+    location: "United Kingdom (remote)",
+    period: "Dec 2021 – Feb 2026 · 4 yrs 3 mo",
+    roles: [
+      {
+        title: "Senior Software Developer",
+        period: "Dec 2021 – Feb 2026",
+        bullets: [
+          "Rebuilt the CMS desktop app into a responsive web experience with accessibility and internationalization as priorities.",
+          "Scaled the codebase from a monolith to a monorepo, standalone repositories, and module federation.",
+          "Conducted research, developed features, and ran regular product demos with UK stakeholders.",
+          "Led a frontend team, split tasks, and mentored other developers.",
+          "Maintained internal developer experience tools, including a shared UI library and API explorer.",
+          "Performed post-deployment monitoring and debugged browser-specific issues.",
+        ],
+      },
+    ],
+  },
+  {
     company: "dimasbaguspm",
     context: "Independent B2B SaaS and open-source tools",
     location: "Yogyakarta, Indonesia",
@@ -214,26 +363,6 @@ export const experience: Experience[] = [
         bullets: [
           "Building and operating independent B2B SaaS APIs and open-source developer tools.",
           "Handle architecture, backend systems, deployment, and operations end to end.",
-        ],
-      },
-    ],
-  },
-  {
-    company: "Reapit",
-    context: "Full-time augmented team on behalf of SoftwareSeni",
-    location: "United Kingdom (remote)",
-    period: "Dec 2021 – Feb 2026 · 4 yrs 3 mo",
-    roles: [
-      {
-        title: "Software Developer",
-        period: "Dec 2021 – Feb 2026",
-        bullets: [
-          "Rebuilt the CMS desktop app into a responsive web experience with accessibility and internationalization as priorities.",
-          "Scaled the codebase from a monolith to a monorepo, standalone repositories, and module federation.",
-          "Conducted research, developed features, and ran regular product demos with UK stakeholders.",
-          "Led a frontend team, split tasks, and mentored other developers.",
-          "Maintained internal developer experience tools, including a shared UI library and API explorer.",
-          "Performed post-deployment monitoring and debugged browser-specific issues.",
         ],
       },
     ],
@@ -312,7 +441,7 @@ export const projects: Project[] = [
     slug: "syntaxdiff",
     name: "SyntaxDiff",
     summary:
-      "Privacy-first, client-side syntax-aware diff for 36 languages. Diffs structure, not bytes — nothing leaves your machine.",
+      "Privacy-first, client-side syntax-aware diff for 36 languages. Diffs structure, not bytes - nothing leaves your machine.",
     stack: ["TypeScript", "Developer tools"],
     links: [
       { label: "GitHub", href: "https://github.com/dimasbaguspm/syntaxdiff" },
@@ -324,7 +453,7 @@ export const projects: Project[] = [
     slug: "uncover64",
     name: "Uncover64",
     summary:
-      "Zero-knowledge Base64 toolkit — encode, decode, compress, and diff entirely in your browser.",
+      "Zero-knowledge Base64 toolkit - encode, decode, compress, and diff entirely in your browser.",
     stack: ["TypeScript", "Privacy-first"],
     links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/uncover64" }],
     featured: false,

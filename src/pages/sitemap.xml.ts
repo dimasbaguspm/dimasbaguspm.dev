@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { projects, site } from "../data/site";
+import { projects, services, site } from "../data/site";
 import { getSortedPosts, postPath, postTagPath } from "../lib/posts";
 
 const xmlEscape = (value: string) =>
@@ -13,9 +13,12 @@ export const GET: APIRoute = async () => {
   const urls: string[] = [
     `  <url><loc>${site.url}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>`,
     `  <url><loc>${site.url}/services</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`,
-    `  <url><loc>${site.url}/cv</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
     `  <url><loc>${site.url}/projects</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
     `  <url><loc>${site.url}/posts</loc><lastmod>${posts[0]?.data.pubDate.toISOString().slice(0, 10) ?? today}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
+    ...services.map(
+      (service) =>
+        `  <url><loc>${site.url}/services/${service.slug}</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>`,
+    ),
     ...projects.map(
       (project) =>
         `  <url><loc>${site.url}/projects/${project.slug}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,

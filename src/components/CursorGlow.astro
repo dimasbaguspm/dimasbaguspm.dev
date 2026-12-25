@@ -1,0 +1,42 @@
+<div class="cursor-glow" data-cursor-glow aria-hidden="true"></div>
+<script>
+  const bind = () => {
+    const el = document.querySelector("[data-cursor-glow]") as HTMLElement | null;
+    if (!el || el.dataset.bound === "1") return;
+    el.dataset.bound = "1";
+    const fine = window.matchMedia("(pointer:fine)");
+    if (!fine.matches) return;
+    let x = window.innerWidth / 2,
+      y = window.innerHeight / 2;
+    let tx = x,
+      ty = y,
+      raf = 0;
+    const render = () => {
+      x += (tx - x) * 0.14;
+      y += (ty - y) * 0.14;
+      el.style.transform = `translate(${x}px, ${y}px)`;
+      if (Math.abs(tx - x) > 0.2 || Math.abs(ty - y) > 0.2) raf = requestAnimationFrame(render);
+      else {
+        raf = 0;
+        el.style.transform = `translate(${tx}px, ${ty}px)`;
+        x = tx;
+        y = ty;
+      }
+    };
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        tx = e.clientX;
+        ty = e.clientY;
+        el.style.opacity = "1";
+        if (!raf) raf = requestAnimationFrame(render);
+      },
+      { passive: true },
+    );
+    window.addEventListener("pointerleave", () => {
+      el.style.opacity = "0";
+    });
+  };
+  bind();
+  document.addEventListener("astro:page-load", bind);
+</script>

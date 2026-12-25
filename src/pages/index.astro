@@ -1,5 +1,18 @@
 ---
-import { ArrowRight, ArrowUpRight, Boxes, MapPin, Monitor, ServerCog } from "@lucide/astro";
+import {
+  Activity,
+  ArrowRight,
+  ArrowUpRight,
+  Cloud,
+  GraduationCap,
+  Lock,
+  MapPin,
+  Monitor,
+  Radar,
+  ServerCog,
+  ShieldCheck,
+  Users,
+} from "@lucide/astro";
 import Base from "../layouts/Base.astro";
 import SectionHead from "../components/SectionHead.astro";
 import BrandIcon from "../components/BrandIcon.astro";
@@ -18,19 +31,25 @@ import { personSchema, profilePageSchema, websiteSchema } from "../lib/schema";
 const allPosts = await getSortedPosts();
 const posts = allPosts.slice(0, 3);
 const canonical = `${site.url}/`;
-const title = `${identity.name} — ${identity.role}`;
+const title = `${identity.shortName} — ${identity.role}`;
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [personSchema(), websiteSchema(), profilePageSchema(canonical)],
 };
 
-const experienceSnapshot = experience.slice(0, 3);
+const experienceSnapshot = experience.slice(0, 5);
 
 const serviceIcons = {
   "web-apps": Monitor,
   "backend-apis": ServerCog,
-  "self-hosted-delivery": Boxes,
+  "performance-growth": Activity,
+  "team-leadership": Users,
+  mentorship: GraduationCap,
+  "monitoring-reliability": Radar,
+  "qa-engineering": ShieldCheck,
+  "security-review": Lock,
+  deployment: Cloud,
 } as const;
 
 const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
@@ -50,13 +69,13 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
   mainClass="flex-1"
 >
   <section class="hero" aria-labelledby="intro-heading">
-    <div class="hero-inner mx-auto flex min-h-svh w-full max-w-5xl flex-col justify-center px-5 pb-16 pt-28 sm:px-6 sm:pb-20 sm:pt-32">
+    <div class="hero-inner mx-auto flex min-h-[65svh] w-full max-w-5xl flex-col items-center justify-center px-5 pb-16 pt-28 text-center sm:px-6 sm:pb-20 sm:pt-32">
       <p class="eyebrow">{identity.role}</p>
       <h1
         id="intro-heading"
-        class="mt-5 max-w-3xl text-balance text-[clamp(2.4rem,6.5vw,4.6rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-ink"
+        class="mt-5 max-w-4xl text-balance text-[clamp(2.4rem,6.5vw,4.8rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-ink"
       >
-        {identity.name}
+        {identity.shortName}
       </h1>
       <p class="hero-copy mt-6 max-w-2xl text-[1.05rem] leading-relaxed sm:text-lg">
         {identity.headline}
@@ -64,15 +83,15 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
       <p class="hero-coords mt-5 inline-flex items-center gap-2">
         <MapPin class="h-4 w-4" aria-hidden="true" /> {identity.location} · remote
       </p>
-      <div class="mt-8 flex flex-wrap items-center gap-3">
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a href={`mailto:${identity.email}?subject=Project%20inquiry`} class="btn btn-primary">
           Start a project <ArrowRight class="h-4 w-4" aria-hidden="true" />
         </a>
-        <a href="/cv" class="btn btn-ghost">
-          View CV
+        <a href="/cv.pdf" download="Dimas-Bagus-Prayogo-Mukti-CV.pdf" class="btn btn-ghost">
+          Download CV
         </a>
       </div>
-      <div class="hero-links mt-8 flex flex-wrap gap-x-5 gap-y-2">
+      <div class="hero-links mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2">
         {identity.links.map((link) => (
           <a href={link.href} target="_blank" rel="noreferrer me">
             <BrandIcon name={socialIcons[link.label] ?? "github"} class="h-3.5 w-3.5" />
@@ -92,26 +111,31 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
         href="/services"
         linkLabel="All services"
       />
-      <div class="mt-2">
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {services.map((service, index) => {
           const Icon = serviceIcons[service.slug as keyof typeof serviceIcons] ?? Monitor;
           return (
             <a
-              href={`/services#${service.slug}`}
-              class="group grid gap-3 border-b border-rule py-5 sm:grid-cols-[2rem_12rem_1fr_auto] sm:items-start sm:gap-5"
+              href={`/services/${service.slug}`}
+              class="group rounded-[18px_4px_18px_4px] border border-rule bg-surface/90 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-rule-strong hover:bg-surface"
             >
-              <span class="hidden pt-0.5 text-sm text-muted sm:block">0{index + 1}</span>
-              <div class="flex items-center gap-3">
-                <Icon class="h-4 w-4 text-muted" aria-hidden="true" />
-                <h3 class="font-semibold tracking-tight text-ink group-hover:text-ink-soft">
-                  {service.title}
-                </h3>
+              <div class="flex items-start justify-between gap-4">
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-[10px_2px_10px_2px] bg-[var(--signal-soft)] text-ink">
+                  <Icon class="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <span class="text-xs text-muted">0{index + 1}</span>
               </div>
-              <p class="text-[0.95rem] leading-relaxed text-muted">{service.tagline}</p>
-              <ArrowUpRight
-                class="hidden h-4 w-4 text-muted group-hover:text-ink sm:block"
-                aria-hidden="true"
-              />
+              <h3 class="mt-5 text-[1.05rem] font-semibold tracking-tight text-ink">
+                {service.title}
+              </h3>
+              <p class="mt-2 text-[0.95rem] leading-relaxed text-muted">{service.summary}</p>
+              <span class="mt-5 inline-flex items-center gap-2 text-sm text-ink-soft">
+                Learn more{" "}
+                <ArrowUpRight
+                  class="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </span>
             </a>
           );
         })}
@@ -165,11 +189,12 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
         linkLabel="All projects"
       />
       <div class="mt-2">
-        {featuredProjects.map((project) => (
+        {featuredProjects.map((project, index) => (
           <a
             href={`/projects/${project.slug}`}
-            class="group grid gap-1 border-b border-rule py-5 sm:grid-cols-[12rem_1fr] sm:gap-6"
+            class="group grid gap-3 border-b border-rule py-5 sm:grid-cols-[2rem_12rem_1fr] sm:gap-6"
           >
+            <span class="hidden pt-0.5 text-sm text-muted sm:block">0{index + 1}</span>
             <div>
               <h3 class="font-semibold tracking-tight group-hover:text-ink-soft">{project.name}</h3>
               <p class="mt-1 text-sm text-muted">{project.stack.join(" · ")}</p>
@@ -219,17 +244,55 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
       </ul>
     </section>
 
-    <section class="mt-16 border-t border-rule pt-8">
-      <h2 class="text-xl font-semibold tracking-tight">Have a project in mind?</h2>
-      <p class="mt-2 max-w-xl text-[0.95rem] leading-relaxed text-muted">
-        Tell me what you are building. I usually reply within one business day.
-      </p>
-      <a
-        href={`mailto:${identity.email}?subject=Project%20inquiry`}
-        class="mt-4 inline-flex items-center gap-2 font-medium text-ink underline decoration-1 underline-offset-4"
-      >
-        {identity.email} <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
-      </a>
+    <section
+      class="relative mt-16 overflow-hidden border border-rule bg-surface/90 p-8 sm:p-10"
+      style="border-radius: 28px 6px 28px 6px"
+    >
+      <div class="pointer-events-none absolute inset-0 opacity-60" aria-hidden="true">
+        <svg
+          class="absolute -right-10 -bottom-8 h-64 w-[34rem] text-[rgba(111,143,127,0.35)]"
+          viewBox="0 0 600 260"
+          fill="none"
+        >
+          <path
+            d="M-10 210C90 170 140 240 240 200S430 120 520 170s120 90 120 90"
+            stroke="currentColor"
+            stroke-width="1"
+          />
+          <path
+            d="M-10 170C90 130 140 200 240 160S430 80 520 130s120 90 120 90"
+            stroke="currentColor"
+            stroke-width="1"
+          />
+          <path
+            d="M-10 130C90 90 140 160 240 120S430 40 520 90s120 90 120 90"
+            stroke="currentColor"
+            stroke-width="1"
+          />
+          <circle cx="430" cy="132" r="5" fill="currentColor" opacity=".7" />
+          <circle cx="430" cy="132" r="22" stroke="currentColor" stroke-width="1" opacity=".6" />
+        </svg>
+      </div>
+      <div class="relative">
+        <p class="eyebrow">Let’s work together</p>
+        <h2 class="mt-4 max-w-2xl text-[clamp(1.8rem,4vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
+          Have a project in mind?
+        </h2>
+        <p class="mt-4 max-w-xl text-[1rem] leading-relaxed text-muted">
+          Share what needs solving. Expect a reply within one business day.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a href={`mailto:${identity.email}?subject=Project%20inquiry`} class="btn btn-primary">
+            Start a conversation <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a
+            href={`mailto:${identity.email}`}
+            class="text-sm font-medium text-muted underline decoration-1 underline-offset-4 hover:text-ink"
+          >
+            {identity.email}
+          </a>
+        </div>
+      </div>
     </section>
   </div>
 </Base>

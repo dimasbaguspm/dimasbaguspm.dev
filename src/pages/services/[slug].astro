@@ -1,0 +1,167 @@
+---
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "@lucide/astro";
+import Base from "../../layouts/Base.astro";
+import type { GetStaticPaths } from "astro";
+import { identity, projects, services, site } from "../../data/site";
+import { getSortedPosts, formatDate, isoDate, postPath } from "../../lib/posts";
+import { breadcrumbSchema, websiteSchema } from "../../lib/schema";
+
+export const getStaticPaths = (() =>
+  services.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }))) satisfies GetStaticPaths;
+
+const { service } = Astro.props;
+const allPosts = await getSortedPosts();
+const relatedProjects = projects.filter((p) => service.relatedProjectSlugs.includes(p.slug));
+const relatedPosts = allPosts
+  .filter((p) => p.data.tags.some((t) => service.relatedTags.includes(t)))
+  .slice(0, 4);
+const canonical = `${site.url}/services/${service.slug}`;
+const title = `${service.title} - ${identity.name}`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    websiteSchema(),
+    breadcrumbSchema([
+      { name: "Home", item: `${site.url}/` },
+      { name: "Services", item: `${site.url}/services` },
+      { name: service.title, item: canonical },
+    ]),
+    {
+      "@type": "Service",
+      "@id": `${canonical}#service`,
+      name: service.title,
+      description: service.summary,
+      url: canonical,
+      provider: { "@type": "Person", name: identity.name, url: site.url },
+      areaServed: "Worldwide",
+    },
+  ],
+};
+---
+
+<Base
+  title={title}
+  description={service.summary}
+  canonical={canonical}
+  image={`/og/services/${service.slug}.png`}
+  jsonLd={jsonLd}
+>
+  <nav
+    aria-label="Breadcrumb"
+    class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-muted"
+  >
+    <a href="/" class="hover:text-accent">
+      Home
+    </a>
+    <span aria-hidden="true" class="mx-1.5 text-accent">
+      /
+    </span>
+    <a href="/services" class="hover:text-accent">
+      Services
+    </a>
+    <span aria-hidden="true" class="mx-1.5 text-accent">
+      /
+    </span>
+    <span aria-current="page" class="text-ink">
+      {service.title}
+    </span>
+  </nav>
+
+  <header class="mt-8 border-b border-rule pb-8">
+    <p class="eyebrow">Service</p>
+    <h1 class="mt-3 text-[clamp(2.2rem,5.5vw,3.6rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
+      {service.title}
+    </h1>
+    <p class="mt-4 max-w-3xl text-[1.02rem] leading-relaxed text-ink-soft">{service.summary}</p>
+    <p class="mt-4 max-w-3xl text-[0.95rem] leading-relaxed text-muted">
+      <span class="font-medium text-ink">Best for:</span> {service.audience}
+    </p>
+  </header>
+
+  <section class="mt-10" aria-labelledby="deliverables-heading">
+    <h2
+      id="deliverables-heading"
+      class="text-sm font-semibold uppercase tracking-[0.08em] text-muted"
+    >
+      What this includes
+    </h2>
+    <ul class="mt-4 grid gap-3 sm:grid-cols-3">
+      {service.deliverables.map((item) => (
+        <li class="rounded-[18px_4px_18px_4px] border border-rule bg-surface/90 p-4 text-[0.95rem] leading-relaxed text-muted">
+          {item}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {relatedProjects.length > 0 && (
+    <section class="mt-14" aria-labelledby="related-projects-heading">
+      <div class="flex items-baseline justify-between gap-4 border-b border-rule pb-3">
+        <h2 id="related-projects-heading" class="text-xl font-semibold tracking-tight">
+          Related projects
+        </h2>
+        <a href="/projects" class="text-sm text-muted underline decoration-1 underline-offset-4">
+          All projects
+        </a>
+      </div>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        {relatedProjects.map((project) => (
+          <a
+            href={`/projects/${project.slug}`}
+            class="group rounded-[18px_4px_18px_4px] border border-rule bg-surface/90 p-5 transition hover:-translate-y-0.5 hover:border-rule-strong"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="font-semibold tracking-tight text-ink">{project.name}</h3>
+              <ArrowUpRight class="h-4 w-4 text-muted group-hover:text-ink" aria-hidden="true" />
+            </div>
+            <p class="mt-2 text-[0.95rem] leading-relaxed text-muted">{project.summary}</p>
+            <p class="mt-3 text-sm text-muted">{project.stack.join(" · ")}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {relatedPosts.length > 0 && (
+    <section class="mt-14" aria-labelledby="related-notes-heading">
+      <div class="flex items-baseline justify-between gap-4 border-b border-rule pb-3">
+        <h2 id="related-notes-heading" class="text-xl font-semibold tracking-tight">
+          Related notes
+        </h2>
+        <a href="/posts" class="text-sm text-muted underline decoration-1 underline-offset-4">
+          All notes
+        </a>
+      </div>
+      <ul class="mt-2">
+        {relatedPosts.map((post) => (
+          <li>
+            <a
+              href={postPath(post)}
+              class="group grid gap-1 border-b border-rule py-4 sm:grid-cols-[8rem_1fr] sm:items-baseline sm:gap-6"
+            >
+              <time datetime={isoDate(post.data.pubDate)} class="text-sm text-muted">
+                {formatDate(post.data.pubDate)}
+              </time>
+              <span class="font-medium group-hover:text-ink-soft">{post.data.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <div class="mt-14 flex flex-wrap gap-4 border-t border-rule pt-6 text-sm">
+    <a href="/services" class="inline-flex items-center gap-2 text-muted hover:text-ink">
+      <ArrowLeft class="h-4 w-4" aria-hidden="true" /> All services
+    </a>
+    <a
+      href={`mailto:${identity.email}?subject=${encodeURIComponent(service.title + " inquiry")}`}
+      class="inline-flex items-center gap-2 font-medium text-ink underline decoration-1 underline-offset-4"
+    >
+      Discuss this service <ArrowRight class="h-4 w-4" aria-hidden="true" />
+    </a>
+  </div>
+</Base>
