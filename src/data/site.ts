@@ -410,6 +410,14 @@ export const languages = [
 
 export const projects: Project[] = [
   {
+    slug: "snaptojson",
+    name: "SnapToJSON",
+    summary: "A SaaS that turns screenshots and snapshots into structured JSON.",
+    stack: ["SaaS", "Web app"],
+    links: [{ label: "Website", href: "https://snaptojson.com" }],
+    featured: true,
+  },
+  {
     slug: "spenicle",
     name: "Spenicle",
     summary: "A self-hosted spending diary for tracking personal finances in one place.",
