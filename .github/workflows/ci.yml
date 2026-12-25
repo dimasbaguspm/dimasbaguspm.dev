@@ -72,13 +72,3 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-  deploy:
-    needs: docker
-    if: github.event_name == 'push' || github.event_name == 'release'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Trigger Dokploy redeploy
-        run: curl -fsSL -X GET "$DEPLOY_WEBHOOK_URL"
-        env:
-          DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
