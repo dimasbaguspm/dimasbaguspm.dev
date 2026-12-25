@@ -85,8 +85,7 @@ export const services: Service[] = [
       "Accessible, internationalized interfaces",
       "Shared UI libraries and API explorers",
     ],
-    audience:
-      "Teams replacing desktop tools or spreadsheets with a reliable web product.",
+    audience: "Teams replacing desktop tools or spreadsheets with a reliable web product.",
   },
   {
     slug: "backend-apis",
@@ -99,8 +98,7 @@ export const services: Service[] = [
       "Data workflows and automation",
       "Performance and reliability improvements",
     ],
-    audience:
-      "Businesses that need a dependable backend behind their product.",
+    audience: "Businesses that need a dependable backend behind their product.",
   },
   {
     slug: "self-hosted-delivery",
@@ -113,8 +111,7 @@ export const services: Service[] = [
       "Deployment, monitoring, and production debugging",
       "AI-assisted development where it helps — not by default",
     ],
-    audience:
-      "Teams that want to keep control of their data and infrastructure.",
+    audience: "Teams that want to keep control of their data and infrastructure.",
   },
 ];
 
@@ -140,7 +137,15 @@ export const differentiators = [
 export const skills = [
   {
     group: "Frontend",
-    items: ["React", "Angular", "TypeScript", "CSS", "Accessibility (a11y)", "Internationalization (i18n)", "Module federation"],
+    items: [
+      "React",
+      "Angular",
+      "TypeScript",
+      "CSS",
+      "Accessibility (a11y)",
+      "Internationalization (i18n)",
+      "Module federation",
+    ],
   },
   {
     group: "Backend",
@@ -152,7 +157,13 @@ export const skills = [
   },
   {
     group: "AI & Practices",
-    items: ["Large Language Models (LLM)", "AI-assisted development", "Forward Deployed Engineering (FDE)", "Mentoring", "Post-deployment monitoring"],
+    items: [
+      "Large Language Models (LLM)",
+      "AI-assisted development",
+      "Forward Deployed Engineering (FDE)",
+      "Mentoring",
+      "Post-deployment monitoring",
+    ],
   },
 ];
 
