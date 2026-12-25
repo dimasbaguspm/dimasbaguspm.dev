@@ -1,6 +1,5 @@
 ---
 import type { GetStaticPaths } from "astro";
-import GeoScene from "../../components/GeoScene.astro";
 import { identity, projects, services, site } from "../../data/site";
 import { formatDate, getSortedPosts, readingTime } from "../../lib/posts";
 import "../../styles/global.css";
@@ -89,7 +88,7 @@ interface Props {
 }
 
 const { kind, title, subtitle, meta } = Astro.props;
-const titleSize = title.length > 72 ? 46 : title.length > 46 ? 54 : 64;
+const titleSize = title.length > 72 ? 40 : title.length > 46 ? 48 : 58;
 const sub = subtitle.length > 175 ? `${subtitle.slice(0, 172).trimEnd()}…` : subtitle;
 const host = new URL(site.url).host;
 ---
@@ -105,8 +104,37 @@ const host = new URL(site.url).host;
   </head>
   <body>
     <div class="og-card">
-      <div class="geo-scene" style="display: block; position: absolute; inset: 0; z-index: 0">
-        <GeoScene />
+      <div class="og-geo" aria-hidden="true">
+        <svg viewBox="0 0 1200 630" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse">
+              <path d="M 72 0 L 0 0 0 72" fill="none" stroke="#dbe3dd" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="1200" height="630" fill="url(#grid)" opacity=".55"/>
+          <g fill="none" stroke="#8fa79a" stroke-width="1.1">
+            <path d="M-20 430C160 390 280 470 460 430S760 350 930 410s220 80 320 30" />
+            <path d="M-20 480C160 440 280 520 460 480S760 400 930 460s220 80 320 30" />
+            <path d="M-20 530C160 490 280 570 460 530S760 450 930 510s220 80 320 30" />
+            <path d="M-20 580C160 540 280 620 460 580S760 500 930 560s220 80 320 30" />
+            <path d="M-20 380C180 340 300 420 480 390S760 300 930 360s200 80 320 30" opacity=".75"/>
+            <path d="M-20 330C200 290 320 370 500 340S760 250 930 310s180 80 320 20" opacity=".5"/>
+          </g>
+          <g stroke="#cfd8d2" stroke-width="1">
+            <line x1="860" y1="70" x2="860" y2="560" />
+            <line x1="760" y1="315" x2="1120" y2="315" />
+          </g>
+          <g fill="none" stroke="#7f9a8c" stroke-width="1.5">
+            <circle cx="860" cy="315" r="7" />
+            <circle cx="860" cy="315" r="28" opacity=".65"/>
+            <circle cx="860" cy="315" r="56" opacity=".35"/>
+          </g>
+          <circle cx="860" cy="315" r="2.8" fill="#5f7f6f" />
+          <g fill="#6f7f78" font-family="Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif" font-size="13">
+            <text x="896" y="304">7.7956° S</text>
+            <text x="896" y="326">110.3695° E</text>
+          </g>
+        </svg>
       </div>
       <div class="og-top">
         <span class="og-name">
@@ -134,9 +162,10 @@ const host = new URL(site.url).host;
     height: 630px;
     overflow: hidden;
     margin: 0;
-    background: #3a4541;
+    background: #f7f6f2;
   }
 
+  .og-geo { position:absolute; inset:0; z-index:0; pointer-events:none; }
   .og-card {
     position: relative;
     box-sizing: border-box;
@@ -145,31 +174,24 @@ const host = new URL(site.url).host;
     justify-content: space-between;
     width: 1200px;
     height: 630px;
-    padding: 52px 64px 44px;
+    padding: 40px 56px 28px;
     overflow: hidden;
-    color: #f2f4f1;
-    background: linear-gradient(160deg, #44524d 0%, #36413d 55%, #2f3a36 100%);
+    color: #24312c;
+    background-color: #f7f6f2;
+    background-image:
+      linear-gradient(to right, rgba(36,49,44,0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(36,49,44,0.05) 1px, transparent 1px);
+    background-size: 72px 72px;
   }
 
-  .og-card .geo-scene {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-  }
+
   .og-card .geo-art {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.75;
+    position:absolute; left:0; right:0; bottom:-20px; width:100%; height:100%;
+    opacity: 1;
   }
-  .og-card .geo-sat-float,
-  .og-card .geo-sat-position {
-    animation: none;
-  }
+  .og-card .geo-art path { stroke: rgba(95,127,111,0.35) !important; }
+  .og-card .geo-art circle { stroke: rgba(95,127,111,0.35) !important; fill: rgba(95,127,111,0.18) !important; }
+  .og-card .geo-art text { fill: rgba(66,82,76,0.55) !important; }
 
   .og-top,
   .og-body,
@@ -185,26 +207,26 @@ const host = new URL(site.url).host;
     justify-content: space-between;
     gap: 24px;
     font-size: 18px;
-    color: rgba(238, 241, 238, 0.72);
+    color: #6f7f78;
   }
 
   .og-name {
     font-weight: 600;
-    letter-spacing: 0.04em;
-    font-size: 18px;
-    color: #eef1ee;
+    letter-spacing: 0.01em;
+    font-size: 20px;
+    color: #24312c;
   }
 
   .og-name-full {
     margin-left: 10px;
-    font-weight: 500;
-    color: rgba(238, 241, 238, 0.68);
+    font-weight: 400;
+    color: #6f7f78;
   }
 
   .og-host {
     font-weight: 500;
     letter-spacing: 0.01em;
-    color: rgba(238, 241, 238, 0.72);
+    color: #6f7f78;
   }
 
   .og-body {
@@ -212,28 +234,28 @@ const host = new URL(site.url).host;
   }
 
   .og-kind {
-    margin: 0 0 16px;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgba(238, 241, 238, 0.72);
+    color: #6f7f78;
   }
 
   .og-body h1 {
     margin: 0;
     font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1.08;
-    color: #f4f6f3;
+    letter-spacing: -0.04em;
+    line-height: 1.06;
+    color: #24312c;
   }
 
   .og-sub {
-    margin: 18px 0 0;
+    margin: 14px 0 0;
     max-width: 760px;
-    font-size: 24px;
-    line-height: 1.45;
-    color: rgba(238, 241, 238, 0.78);
+    font-size: 20px;
+    line-height: 1.4;
+    color: #42524c;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -241,15 +263,15 @@ const host = new URL(site.url).host;
   }
 
   .og-bottom {
-    padding-top: 18px;
-    border-top: 1px solid rgba(238, 241, 238, 0.18);
-    font-size: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #dde3dd;
+    font-size: 14px;
   }
 
   .og-coord {
     font-weight: 500;
     font-size: 14px;
-    letter-spacing: 0.04em;
-    color: rgba(238, 241, 238, 0.62);
+    letter-spacing: 0.02em;
+    color: #6f7f78;
   }
 </style>
