@@ -1,0 +1,152 @@
+---
+/* Persistent ambient background: remote-sensing / map geometry.
+   Stays alive across page navigations via transition:persist. */
+---
+
+<div class="sensing-bg" transition:persist="sensing-bg" aria-hidden="true">
+  <canvas class="sensing-bg-canvas" data-sensing-canvas></canvas>
+  <div class="sensing-bg-vignette"></div>
+</div>
+<script>
+  const canvas = document.querySelector("[data-sensing-canvas]") as HTMLCanvasElement | null;
+  if (canvas && !canvas.dataset.ready) {
+    canvas.dataset.ready = "1";
+    const c = canvas;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const ctx = c.getContext("2d");
+    const state = { w: 0, h: 0, dpr: 1, t: 0, raf: 0, running: false };
+    const orbs = Array.from({ length: 7 }, (_, i) => ({
+      x: 0.12 + ((i * 0.13) % 0.82),
+      y: 0.15 + ((i * 0.17) % 0.72),
+      r: 90 + i * 28,
+      dx: (i % 2 ? 1 : -1) * (0.00006 + i * 0.000008),
+      dy: (i % 3 ? 1 : -1) * (0.00004 + i * 0.000006),
+      p: i * 0.9,
+    }));
+    const sparks = Array.from({ length: 28 }, (_, i) => ({
+      x: ((i * 37) % 100) / 100,
+      y: ((i * 53) % 100) / 100,
+      s: 0.8 + (i % 5) * 0.35,
+      a: 0.08 + (i % 4) * 0.03,
+    }));
+
+    function resize() {
+      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      state.w = window.innerWidth;
+      state.h = window.innerHeight;
+      c.width = Math.floor(state.w * state.dpr);
+      c.height = Math.floor(state.h * state.dpr);
+      c.style.width = state.w + "px";
+      c.style.height = state.h + "px";
+    }
+
+    function draw() {
+      if (!ctx) return;
+      const { w, h, dpr, t } = state;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const line = dark ? "rgba(168,184,174," : "rgba(90,110,100,";
+      const fill = dark ? "rgba(168,184,174," : "rgba(107,127,115,";
+
+      // faint map grid
+      ctx.strokeStyle = line + "0.06)";
+      ctx.lineWidth = 1;
+      const step = 120;
+      for (let x = (t * 4) % step; x < w + step; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y < h + step; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // contour rings / sensing footprints
+      for (const o of orbs) {
+        o.x += o.dx;
+        o.y += o.dy;
+        if (o.x < 0.05 || o.x > 0.95) o.dx *= -1;
+        if (o.y < 0.05 || o.y > 0.95) o.dy *= -1;
+        const cx = o.x * w;
+        const cy = o.y * h;
+        const pulse = 1 + Math.sin(t * 0.35 + o.p) * 0.04;
+        for (let k = 0; k < 3; k++) {
+          const rr = o.r * pulse + k * 34;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+          ctx.strokeStyle = line + (0.09 - k * 0.022) + ")";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        // scan sweep
+        const ang = t * 0.18 + o.p;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, o.r * 1.4, ang, ang + 0.55);
+        ctx.closePath();
+        ctx.fillStyle = fill + "0.025)";
+        ctx.fill();
+        // center node
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+        ctx.fillStyle = fill + "0.28)";
+        ctx.fill();
+      }
+
+      // sparkles / data points
+      for (const p of sparks) {
+        const tw = (Math.sin(t * 0.8 + p.x * 10) + 1) / 2;
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, p.s, 0, Math.PI * 2);
+        ctx.fillStyle = fill + (p.a + tw * 0.06) + ")";
+        ctx.fill();
+      }
+
+      // subtle geometry line
+      ctx.beginPath();
+      ctx.moveTo(w * 0.1, h * 0.82);
+      ctx.quadraticCurveTo(w * 0.35, h * 0.68, w * 0.55, h * 0.76);
+      ctx.quadraticCurveTo(w * 0.75, h * 0.84, w * 0.92, h * 0.7);
+      ctx.strokeStyle = line + "0.08)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    function frame() {
+      if (!state.running) return;
+      state.t += 0.016;
+      draw();
+      state.raf = requestAnimationFrame(frame);
+    }
+    function start() {
+      if (state.running || reduce.matches) {
+        draw();
+        return;
+      }
+      state.running = true;
+      state.raf = requestAnimationFrame(frame);
+    }
+    function stop() {
+      state.running = false;
+      cancelAnimationFrame(state.raf);
+    }
+
+    resize();
+    draw();
+    window.addEventListener("resize", resize, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else start();
+    });
+    reduce.addEventListener?.("change", () => {
+      if (reduce.matches) stop();
+      else start();
+    });
+    if (!reduce.matches) start();
+  }
+</script>

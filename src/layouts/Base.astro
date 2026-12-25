@@ -1,5 +1,7 @@
 ---
 import Header from "../components/Header.astro";
+import SensingBackground from "../components/SensingBackground.astro";
+import { ClientRouter } from "astro:transitions";
 import Footer from "../components/Footer.astro";
 import JsonLd from "../components/JsonLd.astro";
 import { identity, site } from "../data/site";
@@ -86,8 +88,10 @@ const ogLocale = "en_US";
     <meta name="twitter:creator" content="@dimasbaguspm" />
 
     {jsonLd && <JsonLd data={jsonLd} />}
+    <ClientRouter />
   </head>
   <body class={`flex min-h-dvh flex-col antialiased ${bodyClass}`}>
+    <SensingBackground />
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
