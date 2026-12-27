@@ -16,11 +16,6 @@
     "precommit": "pnpm run lint && pnpm run check && pnpm run test",
     "format:check": "oxfmt --check src server scripts tests"
   },
-  "dependencies": {
-    "@hono/node-server": "2.1.13",
-    "better-auth": "^1.7.32",
-    "hono": "^5.0.5"
-  },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",

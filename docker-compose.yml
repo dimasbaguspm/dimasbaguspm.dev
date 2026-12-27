@@ -3,15 +3,4 @@ services:
     image: ghcr.io/dimasbaguspm/dimasbaguspm.dev:latest
     ports:
       - "4321:4321"
-    volumes:
-      - app-data:/data
-    environment:
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-https://dimasbaguspm.dev}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     restart: unless-stopped
-
-volumes:
-  app-data:

@@ -1,7 +1,6 @@
 ---
 import { ArrowLeft, ArrowRight } from "@lucide/astro";
 import Base from "../../layouts/Base.astro";
-import Comments from "../../components/Comments.astro";
 import ShareButton from "../../components/ShareButton.astro";
 import { render, type CollectionEntry } from "astro:content";
 import type { GetStaticPaths } from "astro";
@@ -180,8 +179,6 @@ const jsonLd = {
             <span></span>
           )}
         </nav>
-
-        <Comments slug={post.id} />
       </div>
     </div>
   </article>

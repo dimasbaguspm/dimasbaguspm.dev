@@ -48,11 +48,11 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const line = dark ? "rgba(168,184,174," : "rgba(90,110,100,";
-      const fill = dark ? "rgba(168,184,174," : "rgba(107,127,115,";
+      const line = dark ? "rgba(196,212,202," : "rgba(72,96,84,";
+      const fill = dark ? "rgba(196,212,202," : "rgba(80,108,94,";
 
       // faint map grid
-      ctx.strokeStyle = line + "0.06)";
+      ctx.strokeStyle = line + "0.12)";
       ctx.lineWidth = 1;
       const step = 120;
       for (let x = (t * 4) % step; x < w + step; x += step) {
@@ -81,7 +81,7 @@
           const rr = o.r * pulse + k * 34;
           ctx.beginPath();
           ctx.arc(cx, cy, rr, 0, Math.PI * 2);
-          ctx.strokeStyle = line + (0.09 - k * 0.022) + ")";
+          ctx.strokeStyle = line + (0.16 - k * 0.036) + ")";
           ctx.lineWidth = 1;
           ctx.stroke();
         }
@@ -91,12 +91,12 @@
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, o.r * 1.4, ang, ang + 0.55);
         ctx.closePath();
-        ctx.fillStyle = fill + "0.025)";
+        ctx.fillStyle = fill + "0.05)";
         ctx.fill();
         // center node
         ctx.beginPath();
         ctx.arc(cx, cy, 2, 0, Math.PI * 2);
-        ctx.fillStyle = fill + "0.28)";
+        ctx.fillStyle = fill + "0.42)";
         ctx.fill();
       }
 
@@ -105,7 +105,7 @@
         const tw = (Math.sin(t * 0.8 + p.x * 10) + 1) / 2;
         ctx.beginPath();
         ctx.arc(p.x * w, p.y * h, p.s, 0, Math.PI * 2);
-        ctx.fillStyle = fill + (p.a + tw * 0.06) + ")";
+        ctx.fillStyle = fill + (p.a + 0.06 + tw * 0.1) + ")";
         ctx.fill();
       }
 
@@ -114,7 +114,7 @@
       ctx.moveTo(w * 0.1, h * 0.82);
       ctx.quadraticCurveTo(w * 0.35, h * 0.68, w * 0.55, h * 0.76);
       ctx.quadraticCurveTo(w * 0.75, h * 0.84, w * 0.92, h * 0.7);
-      ctx.strokeStyle = line + "0.08)";
+      ctx.strokeStyle = line + "0.14)";
       ctx.lineWidth = 1;
       ctx.stroke();
     }

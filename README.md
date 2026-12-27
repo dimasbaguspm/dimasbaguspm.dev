@@ -1,11 +1,10 @@
 # dimasbaguspm.dev
 
-Personal site of **Dimas Bagus Prayogo Mukti** — services, projects, notes, and a downloadable ATS-friendly CV.
+Personal site of **Dimas Bagus Prayogo Mukti** - services, projects, notes, and a downloadable CV. Fully static, no runtime API or database.
 
-- **Astro 7** static build (no SSR), **Tailwind CSS 4**, self-hosted **Plus Jakarta Sans**, **Three.js** satellite/terrain scene (lazy, home hero only, static SVG + reduced-motion fallback)
+- **Astro 7** static build, **Tailwind CSS 4**, self-hosted **Plus Jakarta Sans**, lazy Three.js terrain scene (home hero only, static SVG + reduced-motion fallback)
 - Content and offers live in [`src/data/site.ts`](src/data/site.ts) and Markdown posts in [`content/posts/`](content/posts/)
-- **One container**: Node 24 serves the static files plus a tiny API for pre-moderated comments and Google-only admin login via **Better Auth**
-- Storage: Node's built-in **SQLite** (`/data/app.db`); uploads run by a plain CLI
+- **One container**: Node 24 serves the static files (stdlib only, no runtime dependencies)
 - SEO: static OG images, ATS-style `/cv` with build-time `cv.pdf`, RSS, sitemap, JSON-LD, security headers
 
 ## Local development
@@ -13,7 +12,6 @@ Personal site of **Dimas Bagus Prayogo Mukti** — services, projects, notes, an
 Requires Node 24 and pnpm 12 (`corepack pnpm@12.30.1`).
 
 ```sh
-cp .env.example .env
 pnpm install
 pnpm dev              # http://localhost:4321
 ```
@@ -23,63 +21,38 @@ pnpm dev              # http://localhost:4321
 ```sh
 pnpm check            # astro check
 pnpm lint             # oxlint
-pnpm test             # node:test (comments API, auth, CLI, static server)
+pnpm test             # node:test (static server)
 pnpm format:check     # oxfmt
 ```
 
 ## Content
 
-- `src/data/site.ts` — identity, services, differentiators, skills, experience, education, certifications, projects, reviews. Everything on the site (including `/cv` and the PDF) comes from this file.
-- `content/posts/*.md` — notes with frontmatter (`title`, `description`, `pubDate`, `tags`). A build fails if frontmatter is invalid.
+- `src/data/site.ts` - identity, services, differentiators, skills, experience, education, certifications, projects, reviews. Everything on the site (including `/cv` and the PDF) comes from this file.
+- `content/posts/*.md` - notes with frontmatter (`title`, `description`, `pubDate`, `tags`). A build fails if frontmatter is invalid.
 - `testimonials` is curated in `site.ts`; the Reviews section stays hidden while empty.
 
 Post media is referenced by URL from Markdown (currently `s3-api.dimasbaguspm.dev`). If you move media, update the URLs in `content/posts/`.
 
+Edit content, commit, push to `main`.
+
 ## Run it (single container)
 
 ```sh
-# build + run locally (one container, one command after the build)
+# build + run locally
 docker build -t dimasbaguspm.dev:local .
-docker run -d --name dimasbaguspm -p 4321:4321 -v dimasbaguspm-data:/data --env-file .env dimasbaguspm.dev:local
+docker run -d --name dimasbaguspm -p 4321:4321 dimasbaguspm.dev:local
 
 # or pull the published image
 docker compose up -d
 ```
 
-Health check: `GET /api/health`. Data (comments + auth) lives in the `/data` volume at `/data/app.db`.
-
-### Environment
-
-See [`.env.example`](.env.example). `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `ADMIN_EMAIL` enable `/admin`; without them the site runs normally but `/admin` is disabled. Google OAuth redirect URI:
-
-```
-https://dimasbaguspm.dev/api/auth/callback/google
-```
-
-Only `ADMIN_EMAIL` is allowed to create a session or use admin APIs (enforced in the auth hook and on every admin request).
-
-### CLI
-
-Run inside the running container against the same `/data` volume:
-
-```sh
-# docker compose
-docker compose exec web node server/cli.mjs comments list --pending
-docker compose exec web node server/cli.mjs comments approve <id>
-docker compose exec web node server/cli.mjs comments delete <id>
-docker compose exec web node server/cli.mjs backup
-docker compose exec web node server/cli.mjs migrate
-
-# or plain docker run (--name dimasbaguspm)
-docker exec dimasbaguspm node server/cli.mjs comments list --pending
-```
-
-`backup` writes a consistent SQLite copy to `/data/backups/`. Schedule it (host cron or Dokploy) if comments matter to you.
-
-Admin UI lives at `/admin` (noindex, disallowed in `robots.txt`): Google sign-in, pending/all comments, approve/delete. Comments are always stored pending and only shown after approval.
+Health check: `GET /` (200). Cache headers are handled in `server/static.mjs` (`/_astro/*` immutable, HTML no-cache). No env vars or volumes required.
 
 ## Deploy
 
-Push to `main` → GitHub Actions runs format, lint, type check, tests, build, PDF text check, then builds and pushes the image to GHCR and triggers Dokploy. Release publishes also tag the image with the release version.
+Push to `main` -> GitHub Actions runs format, lint, type check, tests, build, PDF text check, then builds and pushes the image to GHCR. Releases also tag the image with the release version.
 
-Dokploy: one service from the image, mount a volume at `/data`, set env vars. Static cache headers are handled in `server/app.mjs` (`/_astro/*` immutable, HTML no-cache).
+Dokploy runs the image as one service (port `4321`, no volume, no env). A Dokploy cron job every 10 minutes redeploys the latest `:latest` image so content pushed to git goes live automatically.
+
+- The site is fully static: no admin, no comments, no SQLite, no API.
+- Reviews/testimonials remain curated in `src/data/site.ts`.

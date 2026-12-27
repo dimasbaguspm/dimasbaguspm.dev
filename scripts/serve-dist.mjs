@@ -2,7 +2,7 @@
 import { createServer } from "node:http";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { resolveStatic } from "../server/app.mjs";
+import { resolveStatic } from "../server/static.mjs";
 
 export function startDistServer(distDir, port = 0) {
   const root = path.resolve(distDir);

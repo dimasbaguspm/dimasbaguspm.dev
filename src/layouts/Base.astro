@@ -17,7 +17,6 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
   bodyClass?: string;
-  hideChrome?: boolean;
   mainClass?: string;
 }
 
@@ -30,7 +29,6 @@ const {
   jsonLd,
   noindex = false,
   bodyClass = "",
-  hideChrome = false,
   mainClass,
 } = Astro.props;
 
@@ -100,19 +98,16 @@ const ogLocale = "en_US";
     >
       Skip to content
     </a>
-    {!hideChrome && <Header />}
+    <Header />
     <main
       id="main"
       class:list={[
         "flex-1",
-        mainClass ??
-          (hideChrome
-            ? "mx-auto w-full max-w-5xl px-5 py-10 sm:px-6"
-            : "mx-auto w-full max-w-5xl px-5 pb-14 pt-28 sm:px-6 sm:pt-32"),
+        mainClass ?? "mx-auto w-full max-w-5xl px-5 pb-14 pt-28 sm:px-6 sm:pt-32",
       ]}
     >
       <slot />
     </main>
-    {!hideChrome && <Footer />}
+    <Footer />
   </body>
 </html>
