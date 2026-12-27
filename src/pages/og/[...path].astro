@@ -43,6 +43,13 @@ export const getStaticPaths = (async () => {
       subtitle: "Notes on software, work, and lessons learned.",
       meta: identity.shortName,
     },
+    {
+      path: "jaga",
+      kind: "Layanan UMKM",
+      title: "Jaga Website & Server",
+      subtitle: "Website selalu online, aman, dan ter-backup. Mulai Rp 75.000/bulan untuk UMKM.",
+      meta: "Jaga · dimasbaguspm.dev/jaga",
+    },
   ];
   return [
     ...pages.map((page) => ({ params: { path: page.path }, props: page })),
@@ -152,9 +159,7 @@ const host = new URL(site.url).host;
         </svg>
       </div>
       <div class="og-top">
-        <span class="og-name">
-          {identity.shortName} <span class="og-name-full">· {identity.name}</span>
-        </span>
+        <span class="og-name">{identity.shortName}</span>
         <span class="og-host">{host}</span>
       </div>
       <div class="og-body">

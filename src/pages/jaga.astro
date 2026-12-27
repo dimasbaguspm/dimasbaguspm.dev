@@ -1,0 +1,1107 @@
+---
+import {
+  Activity,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Database,
+  Globe,
+  Lock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  RefreshCw,
+  ShieldCheck,
+  Wrench,
+} from "@lucide/astro";
+import "../styles/global.css";
+
+// Ganti nomor ini dengan nomor WhatsApp asli sebelum dibagikan.
+const waNumber = "62xxxxxxxxxx";
+const prefillMessage =
+  "Halo, saya tertarik layanan jaga website & server Rp 75.000/bulan. Boleh tanya-tanya dulu?";
+const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(prefillMessage)}`;
+const email = "dimas.bagus.pm@gmail.com";
+const pageUrl = "https://dimasbaguspm.dev/jaga";
+const pageTitle = "Jaga Website & Server untuk UMKM | Mulai Rp 75.000/bulan";
+const pageDescription =
+  "Layanan jaga website & server untuk UMKM: website selalu online, SSL/HTTPS aman, domain & DNS diurus, backup harian, update keamanan, monitoring, dan support WhatsApp di jam kerja WIB. Mulai Rp 75.000/bulan.";
+
+const problems = [
+  {
+    title: "Website sering down",
+    text: "Pembeli buka website tapi lambat atau tidak bisa diakses. Akhirnya mereka pergi.",
+  },
+  {
+    title: "Takut kena hack",
+    text: "Data pelanggan atau isi website bocor karena celah keamanan yang tidak terupdate.",
+  },
+  {
+    title: "Lupa backup",
+    text: "Data hilang saat website bermasalah, padahal backup terakhir sudah lama sekali.",
+  },
+  {
+    title: "Pusing urus server",
+    text: "Domain, hosting, SSL, update, dan perpanjangan bikin waktu jualan jadi habis.",
+  },
+];
+
+const included = [
+  {
+    title: "Website selalu online",
+    text: "Server dipantau 24/7 supaya website tetap bisa dibuka.",
+    icon: Activity,
+  },
+  {
+    title: "SSL/HTTPS aman",
+    text: "Gembok hijau di browser aktif dan diperbarui otomatis.",
+    icon: Lock,
+  },
+  {
+    title: "Domain & DNS diurus",
+    text: "Pengaturan domain dan arah website kami bantu rawat.",
+    icon: Globe,
+  },
+  {
+    title: "Backup harian",
+    text: "Salinan cadangan website dibuat setiap hari dan bisa dipulihkan.",
+    icon: Database,
+  },
+  {
+    title: "Update keamanan server",
+    text: "Pembaruan keamanan rutin supaya celah lama tidak dimanfaatkan.",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Monitoring uptime",
+    text: "Kalau website bermasalah, kami tahu lebih dulu dan segera cek.",
+    icon: RefreshCw,
+  },
+  {
+    title: "Bantuan perubahan kecil",
+    text: "Ganti teks atau gambar kecil 1x per bulan, tinggal chat.",
+    icon: Wrench,
+  },
+  {
+    title: "Support WhatsApp",
+    text: "Ada pertanyaan atau kendala? Chat kami di jam kerja WIB.",
+    icon: MessageCircle,
+  },
+];
+
+const steps = [
+  {
+    num: "1",
+    title: "Hubungi via WhatsApp",
+    text: "Ceritakan website kamu, mau dibuat baru atau sudah ada. Santai saja, tidak perlu paham istilah teknis.",
+  },
+  {
+    num: "2",
+    title: "Audit & setup",
+    text: "Kami cek kondisi website dan server, lalu siapkan semuanya. Kalau website sudah ada, kami bantu pindahkan.",
+  },
+  {
+    num: "3",
+    title: "Tenang, diurus tiap bulan",
+    text: "Website dipantau, di-backup, dan diperbarui tiap bulan. Kalau ada perubahan kecil, tinggal chat.",
+  },
+];
+
+const faqs = [
+  {
+    q: "Domain tetap milik saya?",
+    a: "Ya, domain tetap atas nama kamu. Kami hanya bantu atur dan rawat penggunaannya supaya website tetap jalan.",
+  },
+  {
+    q: "Website saya sudah ada, bisa pindah?",
+    a: "Bisa. Kami cek dulu kondisi website dan hostingnya, lalu bantu proses pindahnya dengan hati-hati. Biaya migrasi mulai dari Rp 300.000 sekali di awal.",
+  },
+  {
+    q: "Apa itu backup?",
+    a: "Backup adalah salinan cadangan website dan isinya. Kami buat setiap hari, jadi kalau ada masalah bisa dikembalikan ke kondisi sebelumnya.",
+  },
+  {
+    q: "Support-nya kapan saja?",
+    a: "Support WhatsApp di jam kerja WIB, Senin sampai Jumat. Di luar jam kerja, server tetap dipantau otomatis oleh sistem monitoring.",
+  },
+  {
+    q: "Kalau saya butuh perubahan lebih banyak?",
+    a: "Perubahan kecil 1x per bulan sudah termasuk. Untuk perubahan besar, fitur baru, atau desain ulang, bisa dibicarakan terpisah dan harga menyesuaikan.",
+  },
+];
+
+const serviceLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Jaga Website & Server untuk UMKM",
+  description: pageDescription,
+  URL: pageUrl,
+  areaServed: { "@type": "Country", name: "Indonesia" },
+  provider: {
+    "@type": "Person",
+    name: "Dimas Bagus Prayogo Mukti",
+    email,
+    address: { "@type": "PostalAddress", addressLocality: "Yogyakarta", addressCountry: "ID" },
+  },
+  offers: {
+    "@type": "Offer",
+    price: "75000",
+    priceCurrency: "IDR",
+    priceSpecification: {
+      "@type": "UnitPriceSpecification",
+      price: "75000",
+      priceCurrency: "IDR",
+      unitText: "per bulan",
+    },
+  },
+};
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+const jsonLd = JSON.stringify([serviceLd, faqLd]).replace(/</g, "\\u003c");
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={pageUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f6f2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171c1a" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Dimas Bagus Prayogo Mukti" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="Jaga" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={`${new URL("/og/jaga.png", pageUrl).toString()}`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={`${new URL("/og/jaga.png", pageUrl).toString()}`} />
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body class="jaga-page min-h-dvh bg-paper text-ink antialiased">
+    <a href="#konten" class="skip-link">
+      Langsung ke isi
+    </a>
+
+    <div class="jaga-bg" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+        <g stroke="currentColor" stroke-width="1">
+          <path d="M-40 230C200 160 360 280 620 220S1050 90 1260 170s180 90 260 50" opacity=".45" />
+          <path d="M-40 320C200 250 360 370 620 310S1050 180 1260 260s180 90 260 50" opacity=".4" />
+          <path
+            d="M-40 410C200 340 360 460 620 400S1050 270 1260 350s180 90 260 50"
+            opacity=".35"
+          />
+          <path d="M-40 500C200 430 360 550 620 490S1050 360 1260 440s180 90 260 50" opacity=".3" />
+        </g>
+        <g stroke="currentColor" stroke-width="1" opacity=".25">
+          <circle cx="1110" cy="250" r="46" />
+          <circle cx="1110" cy="250" r="110" />
+          <circle cx="1110" cy="250" r="200" />
+          <path d="M1110 30v440M890 250h440" stroke-dasharray="4 10" />
+        </g>
+      </svg>
+    </div>
+
+    <header class="jaga-header">
+      <div class="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 py-4 sm:px-6">
+        <a href="#atas" class="brand" aria-label="Jaga, layanan jaga website dan server untuk UMKM">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="9" stroke="currentColor" stroke-width="1.6" />
+              <circle cx="16" cy="16" r="2.6" fill="currentColor" />
+              <path
+                d="M16 3v5M16 24v5M3 16h5M24 16h5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span>
+            <strong>Jaga</strong>
+            <small>Website &amp; server untuk UMKM</small>
+          </span>
+        </a>
+        <nav
+          class="hidden items-center gap-6 text-sm text-muted md:flex"
+          aria-label="Navigasi halaman"
+        >
+          <a href="#masalah">Masalah</a>
+          <a href="#layanan">Layanan</a>
+          <a href="#harga">Harga</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a href={waHref} target="_blank" rel="noopener noreferrer" class="wa-btn wa-btn-small">
+          <MessageCircle class="h-4 w-4" aria-hidden="true" />
+          Chat WhatsApp
+        </a>
+      </div>
+    </header>
+
+    <main id="konten">
+      <section id="atas" class="hero-jaga">
+        <div class="mx-auto grid w-full max-w-5xl gap-10 px-5 pb-14 pt-10 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+          <div>
+            <p class="hero-label">Jasa jaga website &amp; server untuk UMKM</p>
+            <h1>Website selalu online. Kamu cukup fokus jualan.</h1>
+            <p class="hero-lead">
+              Kami bantu jaga website kamu tetap online, aman, dan ter-backup. Tanpa kamu harus
+              paham hal teknis. Mulai <strong>Rp 75.000/bulan</strong>.
+            </p>
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <a href={waHref} target="_blank" rel="noopener noreferrer" class="wa-btn">
+                <MessageCircle class="h-4 w-4" aria-hidden="true" />
+                Chat WhatsApp
+                <ArrowRight class="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a href="#harga" class="ghost-btn">
+                Lihat harga
+              </a>
+            </div>
+            <p class="mt-4 inline-flex items-start gap-2 text-sm text-muted">
+              <MapPin class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              Cocok untuk pemilik UMKM, warung, klinik, sekolah, toko online, dan agensi kecil.
+            </p>
+          </div>
+
+          <aside class="status-card" aria-label="Yang dijaga setiap bulan">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="status-label">Yang dijaga tiap bulan</p>
+                <h2>Tenang, website diurus.</h2>
+              </div>
+              <span class="status-badge">Harga founding</span>
+            </div>
+            <ul class="status-list">
+              <li>
+                <span class="dot" aria-hidden="true"></span>
+                <span>Website online</span>
+                <span class="status-ok">
+                  <Check class="h-4 w-4" aria-hidden="true" /> Terpantau
+                </span>
+              </li>
+              <li>
+                <span class="dot" aria-hidden="true"></span>
+                <span>SSL / HTTPS</span>
+                <span class="status-ok">
+                  <Check class="h-4 w-4" aria-hidden="true" /> Aktif
+                </span>
+              </li>
+              <li>
+                <span class="dot" aria-hidden="true"></span>
+                <span>Backup harian</span>
+                <span class="status-ok">
+                  <Check class="h-4 w-4" aria-hidden="true" /> Aman
+                </span>
+              </li>
+              <li>
+                <span class="dot" aria-hidden="true"></span>
+                <span>Update keamanan</span>
+                <span class="status-ok">
+                  <Check class="h-4 w-4" aria-hidden="true" /> Rutin
+                </span>
+              </li>
+            </ul>
+            <p class="status-note">
+              Server dipantau otomatis 24/7. Support WhatsApp di jam kerja WIB, Senin-Jumat.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="masalah" class="section-jaga">
+        <div class="mx-auto w-full max-w-5xl px-5 sm:px-6">
+          <p class="eyebrow">Masalah yang sering dialami</p>
+          <h2 class="section-title">Punya website untuk usaha, tapi malah ikut bikin pusing?</h2>
+          <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {problems.map((problem) => (
+              <article class="problem-card">
+                <h3>{problem.title}</h3>
+                <p>{problem.text}</p>
+              </article>
+            ))}
+          </div>
+          <p class="mt-6 max-w-2xl text-sm leading-relaxed text-muted">
+            Kalau salah satunya terasa familiar, kamu tidak perlu belajar semua hal teknis sendiri.
+            Cukup percayakan perawatannya ke kami.
+          </p>
+        </div>
+      </section>
+
+      <section id="layanan" class="section-jaga section-alt">
+        <div class="mx-auto w-full max-w-5xl px-5 sm:px-6">
+          <p class="eyebrow">Apa yang kamu dapat</p>
+          <h2 class="section-title">Semua perawatan dasar website, sudah termasuk.</h2>
+          <p class="mt-3 max-w-2xl text-[0.98rem] leading-relaxed text-muted">
+            Kamu tidak perlu memikirkan server, sertifikat keamanan, atau backup. Semua diurus dari
+            belakang.
+          </p>
+          <ul class="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+            {included.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li class="feature-item">
+                  <span class="feature-icon">
+                    <Icon class="h-[18px] w-[18px]" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.text}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p class="mt-7 rounded-xl border border-rule bg-surface/70 px-4 py-3 text-sm leading-relaxed text-muted">
+            <strong class="font-semibold text-ink">Catatan:</strong> untuk aplikasi atau CMS yang
+            lebih kompleks, harga menyesuaikan setelah kami lihat kebutuhannya.
+          </p>
+        </div>
+      </section>
+
+      <section id="cara-kerja" class="section-jaga">
+        <div class="mx-auto w-full max-w-5xl px-5 sm:px-6">
+          <p class="eyebrow">Cara kerja</p>
+          <h2 class="section-title">Mulai beres dalam 3 langkah.</h2>
+          <ol class="mt-8 grid gap-6 md:grid-cols-3">
+            {steps.map((step) => (
+              <li class="step-item">
+                <span class="step-num">{step.num}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section id="harga" class="section-jaga section-alt">
+        <div class="mx-auto w-full max-w-5xl px-5 sm:px-6">
+          <p class="eyebrow">Harga</p>
+          <h2 class="section-title">Simpel dan jelas. Tidak ada biaya tersembunyi.</h2>
+          <div class="mt-8 grid gap-5 lg:grid-cols-[1fr_1fr]">
+            <div class="price-card price-primary">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="price-label">Paket bulanan</p>
+                  <p class="price">
+                    <span>Rp</span>75.000<small>/bulan</small>
+                  </p>
+                </div>
+                <span class="status-badge">Harga founding</span>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-muted">
+                Fleksibel, cocok untuk coba dulu dan rasakan bedanya.
+              </p>
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="wa-btn mt-6 w-full justify-center"
+              >
+                <MessageCircle class="h-4 w-4" aria-hidden="true" />
+                Ambil paket bulanan
+              </a>
+            </div>
+            <div class="price-card">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="price-label">Paket tahunan</p>
+                  <p class="price">
+                    <span>Rp</span>850.000<small>/tahun</small>
+                  </p>
+                </div>
+                <span class="save-badge">Hemat Rp 50.000</span>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-muted">
+                Bayar sekali untuk setahun, lebih tenang dan lebih hemat.
+              </p>
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ghost-btn mt-6 w-full justify-center"
+              >
+                <MessageCircle class="h-4 w-4" aria-hidden="true" />
+                Ambil paket tahunan
+              </a>
+            </div>
+          </div>
+          <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+            <p>
+              <strong class="font-semibold text-ink">Setup / migrasi:</strong> mulai dari Rp 300.000
+              sekali di awal.
+            </p>
+            <p>
+              <strong class="font-semibold text-ink">Support:</strong> WhatsApp di jam kerja WIB.
+            </p>
+          </div>
+          <p class="mt-3 text-xs leading-relaxed text-muted">
+            Harga founding berlaku untuk pelanggan awal. Untuk aplikasi atau CMS yang lebih
+            kompleks, harga menyesuaikan.
+          </p>
+        </div>
+      </section>
+
+      <section id="faq" class="section-jaga">
+        <div class="mx-auto w-full max-w-5xl px-5 sm:px-6">
+          <p class="eyebrow">Pertanyaan yang sering ditanya</p>
+          <h2 class="section-title">Masih ragu? Ini jawabannya.</h2>
+          <div class="faq-list mt-8">
+            {faqs.map((faq) => (
+              <details class="faq-item">
+                <summary>
+                  <span>{faq.q}</span>
+                  <ChevronDown class="chevron h-4 w-4 shrink-0" aria-hidden="true" />
+                </summary>
+                <p>{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="final-cta">
+        <div class="mx-auto w-full max-w-5xl px-5 sm:px-6">
+          <div class="final-box">
+            <p class="eyebrow">Siap dibantu?</p>
+            <h2>Mau website kamu diurus tanpa pusing?</h2>
+            <p class="mt-3 max-w-xl text-[0.98rem] leading-relaxed text-muted">
+              Tanya-tanya dulu juga boleh. Ceritakan kondisi website kamu, nanti kami bantu cek dan
+              kasih saran yang masuk akal.
+            </p>
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <a href={waHref} target="_blank" rel="noopener noreferrer" class="wa-btn">
+                <MessageCircle class="h-4 w-4" aria-hidden="true" />
+                Chat WhatsApp
+                <ArrowRight class="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={`mailto:${email}?subject=Tanya%20layanan%20Jaga%20Website`}
+                class="ghost-btn"
+              >
+                <Mail class="h-4 w-4" aria-hidden="true" />
+                Kirim email
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="jaga-footer">
+      <div class="mx-auto flex w-full max-w-5xl flex-col gap-4 px-5 py-8 text-sm text-muted sm:flex-row sm:items-end sm:justify-between sm:px-6">
+        <div>
+          <p class="font-semibold text-ink">Jaga</p>
+          <p class="mt-1 max-w-md text-xs leading-relaxed">
+            Layanan jaga website &amp; server untuk UMKM. Dirawat oleh Dimas Mukti, Yogyakarta.
+          </p>
+        </div>
+        <nav class="flex flex-wrap gap-x-5 gap-y-2 text-xs" aria-label="Kontak">
+          <a href={waHref} target="_blank" rel="noopener noreferrer">
+            WhatsApp
+          </a>
+          <a href={`mailto:${email}`}>{email}</a>
+          <a href="https://dimasbaguspm.dev">dimasbaguspm.dev</a>
+        </nav>
+      </div>
+    </footer>
+
+    <a
+      href={waHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="floating-wa"
+      aria-label="Chat WhatsApp"
+    >
+      <MessageCircle class="h-5 w-5" aria-hidden="true" />
+      <span>Chat WhatsApp</span>
+      <ArrowRight class="h-4 w-4" aria-hidden="true" />
+    </a>
+  </body>
+</html>
+
+<style>
+  .jaga-page {
+    --wa: #0d7255;
+    --wa-dark: #095a43;
+    position: relative;
+    overflow-x: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+  }
+
+  .jaga-page a {
+    color: inherit;
+  }
+
+  .skip-link {
+    position: fixed;
+    left: 1rem;
+    top: -6rem;
+    z-index: 60;
+    border-radius: 0.5rem;
+    background: var(--ink);
+    color: var(--paper) !important;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.85rem;
+    transition: top 0.15s ease;
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .jaga-bg {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    color: rgba(95, 127, 111, 0.34);
+  }
+
+  .jaga-bg svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .jaga-bg {
+      color: rgba(168, 184, 174, 0.2);
+    }
+  }
+
+  .jaga-header,
+  main,
+  .jaga-footer {
+    position: relative;
+    z-index: 1;
+  }
+
+  .jaga-header {
+    border-bottom: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--rule-strong);
+    border-radius: 12px 3px 12px 3px;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+  }
+
+  .brand-mark svg {
+    height: 1.35rem;
+    width: 1.35rem;
+  }
+
+  .brand strong {
+    display: block;
+    font-size: 0.95rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .brand small {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.62rem;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+
+  .jaga-header nav a {
+    text-decoration: none;
+  }
+
+  .jaga-header nav a:hover {
+    color: var(--ink);
+  }
+
+  .wa-btn,
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border-radius: 0.7rem;
+    padding: 0.65rem 1rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .wa-btn {
+    background: var(--wa);
+    color: #fff !important;
+    border: 1px solid var(--wa);
+  }
+
+  .wa-btn:hover {
+    background: var(--wa-dark);
+    border-color: var(--wa-dark);
+    transform: translateY(-1px);
+  }
+
+  .wa-btn-small {
+    min-height: 2.35rem;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.76rem;
+    border-radius: 999px;
+  }
+
+  .ghost-btn {
+    border: 1px solid var(--rule-strong);
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    color: var(--ink);
+  }
+
+  .ghost-btn:hover {
+    border-color: var(--ink-soft);
+    transform: translateY(-1px);
+  }
+
+  .hero-jaga {
+    padding-top: 0.5rem;
+  }
+
+  .hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .hero-label::before {
+    content: "";
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  h1 {
+    margin-top: 1rem;
+    max-width: 14ch;
+    font-size: clamp(2.3rem, 6vw, 4rem);
+    font-weight: 600;
+    line-height: 1.03;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .hero-lead {
+    margin-top: 1.25rem;
+    max-width: 36rem;
+    font-size: 1.06rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+
+  .hero-lead strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .status-card {
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--accent);
+    border-radius: 22px 5px 22px 5px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    padding: 1.25rem;
+    box-shadow: 0 18px 45px -32px rgba(36, 49, 44, 0.45);
+  }
+
+  .status-label,
+  .price-label {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .status-card h2 {
+    margin-top: 0.35rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .status-badge,
+  .save-badge {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .save-badge {
+    color: var(--ink);
+    background: var(--accent-soft);
+  }
+
+  .status-list {
+    list-style: none;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .status-list li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.65rem;
+    border-bottom: 1px solid var(--rule);
+    padding: 0.7rem 0;
+    font-size: 0.86rem;
+  }
+
+  .dot {
+    height: 0.45rem;
+    width: 0.45rem;
+    border-radius: 999px;
+    background: var(--wa);
+  }
+
+  .status-ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--wa);
+  }
+
+  .status-note {
+    margin-top: 0.9rem;
+    font-size: 0.72rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .section-jaga {
+    padding: 3.5rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .section-alt {
+    background: color-mix(in srgb, var(--surface) 45%, transparent);
+  }
+
+  .section-title {
+    margin-top: 0.8rem;
+    max-width: 38rem;
+    font-size: clamp(1.5rem, 3.5vw, 2.15rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .problem-card {
+    border: 1px solid var(--rule);
+    border-radius: 18px 4px 18px 4px;
+    padding: 1.1rem;
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+  }
+
+  .problem-card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .problem-card p {
+    margin-top: 0.45rem;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .feature-icon {
+    display: inline-flex;
+    height: 2.35rem;
+    width: 2.35rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--rule);
+    border-radius: 11px 3px 11px 3px;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--surface) 75%, transparent);
+  }
+
+  .feature-item h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .feature-item p {
+    margin-top: 0.2rem;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .step-item {
+    border-top: 2px solid var(--accent);
+    padding-top: 1rem;
+  }
+
+  .step-num {
+    display: inline-flex;
+    height: 2rem;
+    width: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  .step-item h3 {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .step-item p {
+    margin-top: 0.4rem;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .price-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--rule);
+    border-radius: 22px 5px 22px 5px;
+    padding: 1.4rem;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+  }
+
+  .price-primary {
+    border-color: var(--rule-strong);
+    border-top: 2px solid var(--accent);
+  }
+
+  .price {
+    margin-top: 0.35rem;
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price span {
+    margin-right: 0.15rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    vertical-align: 0.45rem;
+    color: var(--muted);
+  }
+
+  .price small {
+    margin-left: 0.25rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0;
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--rule);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .faq-item summary {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    font-size: 0.98rem;
+    font-weight: 600;
+    list-style: none;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item .chevron {
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+
+  .faq-item[open] .chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-item p {
+    max-width: 48rem;
+    padding-bottom: 1rem;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .final-cta {
+    border-top: 1px solid var(--rule);
+    padding: 2rem 0 4rem;
+  }
+
+  .final-box {
+    border: 1px solid var(--rule);
+    border-radius: 24px 6px 24px 6px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    padding: 1.5rem;
+  }
+
+  .final-box h2 {
+    margin-top: 0.7rem;
+    max-width: 28rem;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+
+  .jaga-footer {
+    border-top: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--surface) 65%, transparent);
+  }
+
+  .jaga-footer nav a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .jaga-footer nav a:hover {
+    color: var(--ink);
+  }
+
+  .floating-wa {
+    position: fixed;
+    bottom: 1rem;
+    left: 1rem;
+    right: 1rem;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3rem;
+    border-radius: 0.9rem;
+    background: var(--wa);
+    color: #fff !important;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 12px 30px -10px rgba(13, 114, 85, 0.55);
+  }
+
+  .floating-wa:hover {
+    background: var(--wa-dark);
+  }
+
+  .jaga-footer {
+    padding-bottom: 5.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .floating-wa {
+      left: auto;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      border-radius: 999px;
+      padding: 0.8rem 1.15rem;
+    }
+
+    .jaga-footer {
+      padding-bottom: 2rem;
+    }
+
+    .final-box {
+      padding: 2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wa-btn,
+    .ghost-btn,
+    .faq-item .chevron {
+      transition: none;
+    }
+  }
+</style>
