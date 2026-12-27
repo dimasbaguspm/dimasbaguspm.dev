@@ -1,112 +1,144 @@
 ---
 import type { GetStaticPaths } from "astro";
-import { identity, projects, services, site } from "../../data/site";
-import { formatDate, getSortedPosts, readingTime } from "../../lib/posts";
+import { site } from "../../data/site";
+import { getContent, LANGS, type Lang } from "../../data/site";
+import { formatDate, getSortedPosts, postSlug, readingTime } from "../../lib/posts";
 import "../../styles/global.css";
 
 export const getStaticPaths = (async () => {
-  const posts = await getSortedPosts();
-  const pages = [
-    {
-      path: "home",
-      kind: "Personal site",
-      title: identity.shortName,
-      subtitle: identity.headline,
-      meta: `${identity.role} · ${identity.location}`,
-    },
-    {
-      path: "services",
-      kind: "Services",
-      title: "Services",
-      subtitle:
-        "Practical help for teams that want better digital products, smoother delivery, and clearer results.",
-      meta: identity.shortName,
-    },
-    {
-      path: "cv",
-      kind: "CV",
-      title: identity.name,
-      subtitle: `${identity.role} · 6 years building reliable software and leading teams.`,
-      meta: `${identity.location} · ${identity.email}`,
-    },
-    {
-      path: "projects",
-      kind: "Projects",
-      title: "Projects",
-      subtitle: "Open-source tools, products, and experiments built along the way.",
-      meta: identity.shortName,
-    },
-    {
-      path: "posts",
-      kind: "Notes",
-      title: "Notes",
-      subtitle: "Notes on software, work, and lessons learned.",
-      meta: identity.shortName,
-    },
-    {
-      path: "services/jaga-website",
-      kind: "Layanan UMKM",
-      title: "Jaga Website & Server",
-      subtitle: "Website selalu online, aman, dan ter-backup. Mulai Rp 75.000/bulan untuk UMKM.",
-      meta: "Jaga · dimasbaguspm.dev/services/jaga-website",
-    },
-  ];
-  return [
-    ...pages.map((page) => ({ params: { path: page.path }, props: page })),
-    ...posts.map((post) => ({
-      params: { path: `posts/${post.id}` },
-      props: {
-        path: `posts/${post.id}`,
-        kind: "Article",
-        title: post.data.title,
-        subtitle: post.data.description,
-        meta: `${formatDate(post.data.pubDate)} · ${readingTime(post.body)}`,
+  const paths = [];
+  for (const lang of LANGS) {
+    const content = getContent(lang);
+    const t = (en: string, id: string) => (lang === "id" ? id : en);
+    const pages = [
+      {
+        path: `${lang}/home`,
+        kind: t("Personal site", "Situs pribadi"),
+        title: content.identity.shortName,
+        subtitle: content.identity.headline,
+        meta: `${content.identity.role} · ${content.identity.location}`,
       },
-    })),
-    ...projects.map((project) => ({
-      params: { path: `projects/${project.slug}` },
-      props: {
-        path: `projects/${project.slug}`,
-        kind: "Project",
-        title: project.name,
-        subtitle: project.summary,
-        meta: project.stack.join(" · "),
+      {
+        path: `${lang}/services`,
+        kind: t("Services", "Layanan"),
+        title: t("Services", "Layanan"),
+        subtitle: t(
+          "Practical help for teams that want better digital products, smoother delivery, and clearer results.",
+          "Bantuan praktis buat tim yang mau produk digitalnya lebih enak dipakai, pengerjaannya lebih lancar, dan hasilnya lebih jelas.",
+        ),
+        meta: content.identity.shortName,
       },
-    })),
-    ...services.map((service) => ({
-      params: { path: `services/${service.slug}` },
-      props: {
-        path: `services/${service.slug}`,
-        kind: "Service",
-        title: service.title,
-        subtitle: service.summary,
-        meta: identity.name,
+      {
+        path: `${lang}/cv`,
+        kind: "CV",
+        title: content.identity.name,
+        subtitle: t(
+          "Product Engineer · 6 years building reliable software and leading teams.",
+          "Product Engineer · 6 tahun membangun software yang andal dan memimpin tim.",
+        ),
+        meta: `${content.identity.location} · ${content.identity.email}`,
       },
-    })),
-  ];
+      {
+        path: `${lang}/projects`,
+        kind: t("Projects", "Proyek"),
+        title: t("Projects", "Proyek"),
+        subtitle: t(
+          "Open-source tools, products, and experiments built along the way.",
+          "Tools open-source, produk, dan eksperimen yang dibangun sepanjang jalan.",
+        ),
+        meta: content.identity.shortName,
+      },
+      {
+        path: `${lang}/posts`,
+        kind: t("Notes", "Catatan"),
+        title: t("Notes", "Catatan"),
+        subtitle: t(
+          "Notes on software, work, and lessons learned.",
+          "Catatan soal software, kerja, dan pelajaran yang didapat.",
+        ),
+        meta: content.identity.shortName,
+      },
+      {
+        path: `${lang}/services/deployment-care`,
+        kind: t("Service", "Layanan"),
+        title:
+          content.services.find((service) => service.slug === "deployment-care")?.title ??
+          "Deployment & Website Care",
+        subtitle:
+          content.services.find((service) => service.slug === "deployment-care")?.summary ?? "",
+        meta: content.identity.shortName,
+      },
+    ];
+    for (const page of pages) {
+      paths.push({ params: { path: page.path }, props: { ...page, lang } });
+    }
+    const posts = await getSortedPosts(lang);
+    for (const post of posts) {
+      paths.push({
+        params: { path: `${lang}/posts/${postSlug(post)}` },
+        props: {
+          path: `${lang}/posts/${postSlug(post)}`,
+          lang,
+          kind: t("Note", "Catatan"),
+          title: post.data.title,
+          subtitle: post.data.description,
+          meta: `${formatDate(post.data.pubDate, lang)} · ${readingTime(post.body, lang)}`,
+        },
+      });
+    }
+    for (const project of content.projects) {
+      paths.push({
+        params: { path: `${lang}/projects/${project.slug}` },
+        props: {
+          path: `${lang}/projects/${project.slug}`,
+          lang,
+          kind: t("Project", "Proyek"),
+          title: project.name,
+          subtitle: project.summary,
+          meta: project.stack.join(" · "),
+        },
+      });
+    }
+    for (const service of content.services.filter((item) => item.slug !== "deployment-care")) {
+      paths.push({
+        params: { path: `${lang}/services/${service.slug}` },
+        props: {
+          path: `${lang}/services/${service.slug}`,
+          lang,
+          kind: t("Service", "Layanan"),
+          title: service.title,
+          subtitle: service.summary,
+          meta: content.identity.shortName,
+        },
+      });
+    }
+  }
+  return paths;
 }) satisfies GetStaticPaths;
 
 interface Props {
   path: string;
+  lang: Lang;
   kind: string;
   title: string;
   subtitle: string;
   meta: string;
 }
 
-const { kind, title, subtitle, meta } = Astro.props;
+const { lang, kind, title, subtitle, meta } = Astro.props;
+const content = getContent(lang);
 const titleSize = title.length > 72 ? 40 : title.length > 46 ? 48 : 58;
 const sub = subtitle.length > 175 ? `${subtitle.slice(0, 172).trimEnd()}…` : subtitle;
 const host = new URL(site.url).host;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="robots" content="noindex" />
     <title>
-      {title} — {identity.name}
+      {title} - {content.identity.name}
     </title>
   </head>
   <body>
@@ -159,7 +191,7 @@ const host = new URL(site.url).host;
         </svg>
       </div>
       <div class="og-top">
-        <span class="og-name">{identity.shortName}</span>
+        <span class="og-name">{content.identity.shortName}</span>
         <span class="og-host">{host}</span>
       </div>
       <div class="og-body">

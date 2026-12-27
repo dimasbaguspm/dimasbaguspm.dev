@@ -1,0 +1,93 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "../../../../layouts/Base.astro";
+import PostList from "../../../../components/PostList.astro";
+import { getContent, LANGS, normalizeLang, type Lang } from "../../../../data/site";
+import { getSortedPosts, type Post } from "../../../../lib/posts";
+import { breadcrumbSchema, websiteSchema } from "../../../../lib/schema";
+
+export const getStaticPaths = (async () => {
+  const paths: { params: { lang: string; tag: string }; props: { tag: string; posts: Post[] } }[] =
+    [];
+  for (const lang of LANGS) {
+    const posts = await getSortedPosts(lang);
+    const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+    for (const tag of tags) {
+      paths.push({
+        params: { lang, tag },
+        props: { tag, posts: posts.filter((post) => post.data.tags.includes(tag)) },
+      });
+    }
+  }
+  return paths;
+}) satisfies GetStaticPaths;
+
+interface Props {
+  tag: string;
+  posts: Post[];
+}
+
+const lang: Lang = normalizeLang(Astro.params.lang);
+const t = (en: string, id: string) => (lang === "id" ? id : en);
+const content = getContent(lang);
+const { identity, site } = content;
+const { tag, posts } = Astro.props;
+const canonical = `${site.url}/${lang}/posts/tag/${tag}`;
+const title = `#${tag} - ${t("Notes", "Catatan")} - ${identity.name}`;
+const description = t(
+  `Notes tagged #${tag} on dimasbaguspm.dev.`,
+  `Catatan dengan tag #${tag} di dimasbaguspm.dev.`,
+);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    websiteSchema(lang),
+    breadcrumbSchema([
+      { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },
+      { name: t("Notes", "Catatan"), item: `${site.url}/${lang}/posts` },
+      { name: `#${tag}`, item: canonical },
+    ]),
+  ],
+};
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  canonical={canonical}
+  image={`/og/${lang}/posts.png`}
+  jsonLd={jsonLd}
+>
+  <nav
+    aria-label="Breadcrumb"
+    class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-muted"
+  >
+    <a href={`/${lang}`} class="hover:text-accent">
+      {t("Home", "Beranda")}
+    </a>
+    <span aria-hidden="true" class="mx-1 text-accent">
+      /
+    </span>
+    <a href={`/${lang}/posts`} class="hover:text-accent">
+      {t("Notes", "Catatan")}
+    </a>
+    <span aria-hidden="true" class="mx-1 text-accent">
+      /
+    </span>
+    <span aria-current="page" class="text-ink">
+      #{tag}
+    </span>
+  </nav>
+  <div class="mt-6">
+    <PostList
+      lang={lang}
+      title={`${t("Notes tagged", "Catatan dengan tag")} #${tag} (${posts.length})`}
+      description={t(
+        "Browse all notes or pick another tag.",
+        "Lihat semua catatan atau pilih tag lain.",
+      )}
+      posts={posts}
+    />
+  </div>
+</Base>

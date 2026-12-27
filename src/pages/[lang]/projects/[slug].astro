@@ -1,26 +1,32 @@
 ---
 import { ArrowLeft, ExternalLink } from "@lucide/astro";
-import Base from "../../layouts/Base.astro";
+import Base from "../../../layouts/Base.astro";
 import type { GetStaticPaths } from "astro";
-import { identity, projects, site } from "../../data/site";
-import { breadcrumbSchema, websiteSchema } from "../../lib/schema";
+import { getContent, LANGS, localePath, normalizeLang } from "../../../data/site";
+import { breadcrumbSchema, websiteSchema } from "../../../lib/schema";
 
 export const getStaticPaths = (() =>
-  projects.map((project) => ({
-    params: { slug: project.slug },
-    props: { project },
-  }))) satisfies GetStaticPaths;
+  LANGS.flatMap((lang) =>
+    getContent(lang).projects.map((project) => ({
+      params: { lang, slug: project.slug },
+      props: { project },
+    })),
+  )) satisfies GetStaticPaths;
 
+const lang = normalizeLang(Astro.params.lang);
+const t = (en: string, id: string) => (lang === "id" ? id : en);
+const content = getContent(lang);
+const { identity, site } = content;
 const { project } = Astro.props;
-const canonical = `${site.url}/projects/${project.slug}`;
-const title = `${project.name} — ${identity.name}`;
+const canonical = `${site.url}/${lang}/projects/${project.slug}`;
+const title = `${project.name} - ${identity.name}`;
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    websiteSchema(),
+    websiteSchema(lang),
     breadcrumbSchema([
-      { name: "Home", item: `${site.url}/` },
-      { name: "Projects", item: `${site.url}/projects` },
+      { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },
+      { name: t("Projects", "Proyek"), item: `${site.url}/${lang}/projects` },
       { name: project.name, item: canonical },
     ]),
     {
@@ -32,31 +38,32 @@ const jsonLd = {
       codeRepository: project.links.find((link) => link.label === "GitHub")?.href,
       sameAs: project.links.map((link) => link.href),
       programmingLanguage: project.stack,
-      author: { "@type": "Person", name: identity.name, url: site.url },
+      author: { "@type": "Person", name: identity.name, url: `${site.url}/${lang}` },
     },
   ],
 };
 ---
 
 <Base
+  lang={lang}
   title={title}
   description={project.summary}
   canonical={canonical}
-  image={`/og/projects/${project.slug}.png`}
+  image={`/og/${lang}/projects/${project.slug}.png`}
   jsonLd={jsonLd}
 >
   <nav
     aria-label="Breadcrumb"
     class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-muted"
   >
-    <a href="/" class="hover:text-accent">
-      Home
+    <a href={localePath(lang, "/")} class="hover:text-accent">
+      {t("Home", "Beranda")}
     </a>
     <span aria-hidden="true" class="mx-1.5 text-accent">
       /
     </span>
-    <a href="/projects" class="hover:text-accent">
-      Projects
+    <a href={localePath(lang, "/projects")} class="hover:text-accent">
+      {t("Projects", "Proyek")}
     </a>
     <span aria-hidden="true" class="mx-1.5 text-accent">
       /
@@ -68,7 +75,7 @@ const jsonLd = {
 
   <article class="mt-6">
     <header class="border-b border-rule pb-8">
-      <p class="eyebrow">Project</p>
+      <p class="eyebrow">{t("Project", "Proyek")}</p>
       <h1 class="mt-3 text-[clamp(2.4rem,7vw,4.4rem)] font-extrabold leading-[0.96] tracking-[-0.045em]">
         {project.name}
       </h1>
@@ -81,9 +88,9 @@ const jsonLd = {
         </p>
         {project.highlights && project.highlights.length > 0 && (
           <section class="mt-10" aria-labelledby="highlights-heading">
-            <p class="eyebrow">Notes</p>
+            <p class="eyebrow">{t("Notes", "Catatan")}</p>
             <h2 id="highlights-heading" class="mt-2 text-xl font-extrabold tracking-tight">
-              Highlights
+              {t("Highlights", "Poin penting")}
             </h2>
             <ul class="mt-4 border-t border-rule">
               {project.highlights.map((item) => (
@@ -96,18 +103,18 @@ const jsonLd = {
 
       <aside class="panel panel-accent corner-ticks h-fit p-5">
         <p class="text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-accent">
-          Project data
+          {t("Project data", "Data proyek")}
         </p>
         <dl class="mt-4 space-y-4 text-sm">
           <div>
             <dt class="text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-muted">
-              Stack
+              {t("Stack", "Stack")}
             </dt>
             <dd class="mt-1 text-[0.9rem] text-ink-soft">{project.stack.join(" · ")}</dd>
           </div>
           <div class="border-t border-rule pt-4">
             <dt class="text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-muted">
-              Links
+              {t("Links", "Link")}
             </dt>
             <dd class="mt-2 flex flex-col gap-2">
               {project.links.map((link) => (
@@ -128,8 +135,11 @@ const jsonLd = {
     </div>
 
     <p class="mt-12 text-[0.7rem] font-extrabold uppercase tracking-[0.12em]">
-      <a href="/projects" class="inline-flex items-center gap-1.5 text-accent hover:text-ink">
-        <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" /> All projects
+      <a
+        href={localePath(lang, "/projects")}
+        class="inline-flex items-center gap-1.5 text-accent hover:text-ink"
+      >
+        <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" /> {t("All projects", "Semua proyek")}
       </a>
     </p>
   </article>

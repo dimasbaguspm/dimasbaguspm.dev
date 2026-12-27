@@ -1,22 +1,22 @@
 ---
-const target = "/services/jaga-website";
+// Legacy short link: send visitors to the localized Jaga page.
 ---
 
 <!doctype html>
 <html lang="id">
   <head>
     <meta charset="utf-8" />
-    <title>Dialihkan ke layanan Jaga Website &amp; Server</title>
+    <title>Jaga Website &amp; Server</title>
     <meta name="robots" content="noindex" />
-    <link rel="canonical" href={`https://dimasbaguspm.dev${target}`} />
-    <meta http-equiv="refresh" content={`0; url=${target}`} />
-    <script is:inline define:vars={{ target }}>
-      window.location.replace(target);
+    <script is:inline>
+      var lang = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+      var prefix = lang.toLowerCase().indexOf("id") === 0 ? "id" : "en";
+      window.location.replace("/" + prefix + "/services/deployment-care");
     </script>
   </head>
   <body>
     <p>
-      Dialihkan ke <a href={target}>layanan Jaga Website &amp; Server</a>.
+      Dialihkan ke <a href="/id/services/deployment-care">layanan Jaga Website &amp; Server</a>.
     </p>
   </body>
 </html>

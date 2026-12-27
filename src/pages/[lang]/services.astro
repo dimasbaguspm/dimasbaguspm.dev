@@ -2,11 +2,9 @@
 import {
   Activity,
   ArrowRight,
-  Boxes,
   Cloud,
   GraduationCap,
   Lock,
-  Mail,
   Monitor,
   Plus,
   Radar,
@@ -14,15 +12,25 @@ import {
   ShieldCheck,
   Users,
 } from "@lucide/astro";
-import Base from "../layouts/Base.astro";
-import SectionHead from "../components/SectionHead.astro";
-import { identity, services, site } from "../data/site";
-import { breadcrumbSchema, personSchema, websiteSchema } from "../lib/schema";
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import { getContent, LANGS, localePath, normalizeLang } from "../../data/site";
+import { breadcrumbSchema, personSchema, websiteSchema } from "../../lib/schema";
 
-const title = `Services — ${identity.name}`;
-const description =
-  "Web apps and dashboards, backend and API engineering, and self-hosted delivery support for growing businesses.";
-const canonical = `${site.url}/services`;
+export const getStaticPaths = (() =>
+  LANGS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
+
+const lang = normalizeLang(Astro.params.lang);
+const t = (en: string, id: string) => (lang === "id" ? id : en);
+const content = getContent(lang);
+const { identity, services, site } = content;
+const title = `${t("Services", "Layanan")} - ${identity.name}`;
+const description = t(
+  "Web apps and dashboards, backend and API engineering, and self-hosted delivery support for growing businesses.",
+  "Aplikasi web dan dashboard, backend dan API, sampai bantuan deployment dan perawatan server buat bisnis yang sedang tumbuh.",
+);
+const canonical = `${site.url}/${lang}/services`;
 const serviceIcons = {
   "web-apps": Monitor,
   "backend-apis": ServerCog,
@@ -32,21 +40,21 @@ const serviceIcons = {
   "monitoring-reliability": Radar,
   "qa-engineering": ShieldCheck,
   "security-review": Lock,
-  deployment: Cloud,
+  "deployment-care": Cloud,
 } as const;
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    websiteSchema(),
+    websiteSchema(lang),
     breadcrumbSchema([
-      { name: "Home", item: `${site.url}/` },
-      { name: "Services", item: canonical },
+      { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },
+      { name: t("Services", "Layanan"), item: canonical },
     ]),
     {
       "@type": "OfferCatalog",
-      name: "Services",
+      name: t("Services", "Layanan"),
       url: canonical,
-      provider: personSchema(),
+      provider: personSchema(lang),
       itemListElement: services.map((service, index) => ({
         "@type": "Offer",
         position: index + 1,
@@ -65,40 +73,46 @@ const jsonLd = {
 ---
 
 <Base
+  lang={lang}
   title={title}
   description={description}
   canonical={canonical}
-  image="/og/services.png"
+  image={`/og/${lang}/services.png`}
   jsonLd={jsonLd}
 >
   <nav
     aria-label="Breadcrumb"
     class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-muted"
   >
-    <a href="/" class="hover:text-accent">
-      Home
+    <a href={localePath(lang, "/")} class="hover:text-accent">
+      {t("Home", "Beranda")}
     </a>
     <span aria-hidden="true" class="mx-1.5 text-accent">
       /
     </span>
     <span aria-current="page" class="text-ink">
-      Services
+      {t("Services", "Layanan")}
     </span>
   </nav>
 
   <header class="mt-6 grid gap-5 border-b border-rule pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
     <div>
-      <p class="eyebrow">What I can help with</p>
+      <p class="eyebrow">{t("What I can help with", "Yang bisa saya bantu")}</p>
       <h1 class="mt-3 text-[clamp(2.4rem,6.5vw,4rem)] font-extrabold leading-[0.98] tracking-[-0.04em]">
-        Services
+        {t("Services", "Layanan")}
       </h1>
       <p class="mt-4 max-w-2xl text-[1rem] leading-relaxed text-ink-soft">
-        Practical help for teams that want better digital products, smoother delivery, and clearer
-        results.
+        {t(
+          "Practical help for teams that want better digital products, smoother delivery, and clearer results.",
+          "Bantuan praktis buat tim yang mau produk digitalnya lebih enak dipakai, pengerjaannya lebih lancar, dan hasilnya lebih jelas.",
+        )}
       </p>
     </div>
-    <a href={`mailto:${identity.email}?subject=Project%20inquiry`} class="btn btn-primary w-fit">
-      Start a project <ArrowRight class="h-4 w-4" aria-hidden="true" />
+    <a
+      href={`mailto:${identity.email}?subject=${encodeURIComponent(t("Project inquiry", "Tanya proyek"))}`}
+      class="btn btn-primary w-fit"
+    >
+      {t("Start a project", "Mulai proyek")} <ArrowRight class="h-4 w-4" aria-hidden="true" />
     </a>
   </header>
 
@@ -118,13 +132,14 @@ const jsonLd = {
             <span class="text-xs text-muted">0{index + 1}</span>
           </div>
           <h2 id={`${service.slug}-heading`} class="mt-5 text-xl font-semibold tracking-tight">
-            <a href={`/services/${service.slug}`} class="hover:text-ink-soft">
+            <a href={localePath(lang, `/services/${service.slug}`)} class="hover:text-ink-soft">
               {service.title}
             </a>
           </h2>
           <p class="mt-2 text-[0.95rem] leading-relaxed text-muted">{service.summary}</p>
           <p class="mt-4 text-sm text-ink-soft">
-            <span class="font-medium text-ink">Best for:</span> {service.audience}
+            <span class="font-medium text-ink">{t("Best for:", "Cocok buat:")}</span>{" "}
+            {service.audience}
           </p>
           <ul class="mt-5 space-y-2">
             {service.deliverables.map((item) => (
@@ -139,42 +154,41 @@ const jsonLd = {
     })}
   </div>
 
-  <section class="mt-12 rounded-[18px_4px_18px_4px] border border-rule bg-surface/90 p-6 sm:p-8">
-    <p class="eyebrow">Untuk UMKM</p>
-    <h2 class="mt-3 text-xl font-semibold tracking-tight">Jaga Website &amp; Server</h2>
-    <p class="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-muted">
-      Website selalu online, aman, dan ter-backup. Domain, SSL, backup harian, dan monitoring
-      diurus. Mulai Rp 75.000/bulan.
-    </p>
-    <a href="/services/jaga-website" class="btn btn-primary mt-5">
-      Lihat layanan Jaga <ArrowRight class="h-4 w-4" aria-hidden="true" />
-    </a>
-  </section>
-
   <section class="mt-16" aria-labelledby="process-heading">
-    <SectionHead num="02" title="How we can work together" id="process-heading" />
+    <SectionHead
+      num="02"
+      title={t("How we can work together", "Cara kita kerja bareng")}
+      id="process-heading"
+    />
     <ol class="mt-4 grid gap-x-8 gap-y-0 md:grid-cols-3">
       <li class="border-b border-rule py-5">
         <p class="text-sm text-muted">01</p>
-        <h3 class="mt-2 font-semibold">A short chat</h3>
+        <h3 class="mt-2 font-semibold">{t("A short chat", "Ngobrol singkat dulu")}</h3>
         <p class="mt-1.5 text-[0.95rem] leading-relaxed text-muted">
-          We talk through what you need, what’s getting in the way, and what a good outcome looks
-          like.
+          {t(
+            "We talk through what you need, what’s getting in the way, and what a good outcome looks like.",
+            "Kita bahas apa yang kamu butuh, apa yang lagi jadi hambatan, dan hasil seperti apa yang diharapkan.",
+          )}
         </p>
       </li>
       <li class="border-b border-rule py-5">
         <p class="text-sm text-muted">02</p>
-        <h3 class="mt-2 font-semibold">A clear plan</h3>
+        <h3 class="mt-2 font-semibold">{t("A clear plan", "Rencana yang jelas")}</h3>
         <p class="mt-1.5 text-[0.95rem] leading-relaxed text-muted">
-          I map out the work, the timeline, and the next steps so everyone knows what to expect.
+          {t(
+            "I map out the work, the timeline, and the next steps so everyone knows what to expect.",
+            "Saya susun ruang lingkup kerja, timeline, dan langkah berikutnya biar semua orang tahu apa yang diharapkan.",
+          )}
         </p>
       </li>
       <li class="border-b border-rule py-5">
         <p class="text-sm text-muted">03</p>
-        <h3 class="mt-2 font-semibold">Build and handover</h3>
+        <h3 class="mt-2 font-semibold">{t("Build and handover", "Kerjakan dan serahkan")}</h3>
         <p class="mt-1.5 text-[0.95rem] leading-relaxed text-muted">
-          I build it with you in the loop, keep communication open, and leave your team with
-          something they can run confidently.
+          {t(
+            "I build it with you in the loop, keep communication open, and leave your team with something they can run confidently.",
+            "Pengerjaan jalan dengan kamu tetap di dalam loop, komunikasi terbuka, dan timmu dapat hasil yang siap dijalankan dengan pede.",
+          )}
         </p>
       </li>
     </ol>
@@ -210,16 +224,23 @@ const jsonLd = {
       </svg>
     </div>
     <div class="relative">
-      <p class="eyebrow">Let’s work together</p>
+      <p class="eyebrow">{t("Let’s work together", "Yuk kerja bareng")}</p>
       <h2 class="mt-4 max-w-2xl text-[clamp(1.8rem,4vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
-        Got something to build?
+        {t("Got something to build?", "Ada yang mau dibangun?")}
       </h2>
       <p class="mt-4 max-w-xl text-[1rem] leading-relaxed text-muted">
-        Share what needs solving. Expect a reply within one business day.
+        {t(
+          "Share what needs solving. Expect a reply within one business day.",
+          "Ceritain apa yang mau diselesaikan. Nanti dibalas dalam 1 hari kerja.",
+        )}
       </p>
       <div class="mt-8 flex flex-wrap items-center gap-4">
-        <a href={`mailto:${identity.email}?subject=Project%20inquiry`} class="btn btn-primary">
-          Start a conversation <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        <a
+          href={`mailto:${identity.email}?subject=${encodeURIComponent(t("Project inquiry", "Tanya proyek"))}`}
+          class="btn btn-primary"
+        >
+          {t("Start a conversation", "Mulai ngobrol")}{" "}
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
         </a>
         <a
           href={`mailto:${identity.email}`}

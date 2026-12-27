@@ -5,7 +5,7 @@ import CursorGlow from "../components/CursorGlow.astro";
 import { ClientRouter } from "astro:transitions";
 import Footer from "../components/Footer.astro";
 import JsonLd from "../components/JsonLd.astro";
-import { identity, site } from "../data/site";
+import { getContent, type Lang } from "../data/site";
 import "../styles/global.css";
 
 interface Props {
@@ -18,25 +18,30 @@ interface Props {
   noindex?: boolean;
   bodyClass?: string;
   mainClass?: string;
-  lang?: string;
+  lang?: Lang;
   locale?: string;
 }
 
 const {
   title,
-  description = site.description,
+  description,
   canonical,
-  image = site.ogImage,
+  image,
   type = "website",
   jsonLd,
   noindex = false,
   bodyClass = "",
   mainClass,
   lang = "en",
-  locale = "en_US",
+  locale,
 } = Astro.props;
 
-const origin = (Astro.site ?? new URL(site.url)).toString().replace(/\/$/, "");
+const content = getContent(lang);
+const metaDescription = description ?? content.site.description;
+const ogImagePath = image ?? `/og/${lang}/home.png`;
+const skipLabel = lang === "id" ? "Langsung ke konten" : "Skip to content";
+
+const origin = (Astro.site ?? new URL(content.site.url)).toString().replace(/\/$/, "");
 const cleanPath =
   (Astro.url.pathname || "/")
     .replace(/\/index\.html$/, "/")
@@ -47,8 +52,8 @@ const canonicalUrl = canonical
   : cleanPath === "/"
     ? `${origin}/`
     : `${origin}${cleanPath}`;
-const ogImage = new URL(image, origin).toString();
-const ogLocale = locale;
+const ogImage = new URL(ogImagePath, origin).toString();
+const ogLocale = locale ?? (lang === "id" ? "id_ID" : "en_US");
 ---
 
 <!doctype html>
@@ -57,28 +62,47 @@ const ogLocale = locale;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonicalUrl} />
     {noindex ? (
       <meta name="robots" content="noindex, nofollow" />
     ) : (
       <meta name="robots" content="index, follow, max-image-preview:large" />
     )}
-    <meta name="author" content={identity.name} />
+    <meta name="author" content={content.identity.name} />
+    {/^\/(en|id)(\/|$)/.test(cleanPath) && (
+      <>
+        <link
+          rel="alternate"
+          hreflang="en"
+          href={`${origin}/en${cleanPath.replace(/^\/(en|id)/, "")}`}
+        />
+        <link
+          rel="alternate"
+          hreflang="id"
+          href={`${origin}/id${cleanPath.replace(/^\/(en|id)/, "")}`}
+        />
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={`${origin}${cleanPath.replace(/^\/(en|id)/, "") || "/"}`}
+        />
+      </>
+    )}
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2efe5" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07120f" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={`${identity.name} — Notes`}
-      href="/rss.xml"
+      title={`${content.identity.name} — ${lang === "id" ? "Catatan" : "Notes"}`}
+      href={`/${lang}/rss.xml`}
     />
 
     <meta property="og:type" content={type === "profile" ? "profile" : type} />
-    <meta property="og:site_name" content={identity.name} />
+    <meta property="og:site_name" content={content.identity.name} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
@@ -86,7 +110,7 @@ const ogLocale = locale;
     <meta property="og:locale" content={ogLocale} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:creator" content="@dimasbaguspm" />
 
@@ -100,9 +124,9 @@ const ogLocale = locale;
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
     >
-      Skip to content
+      {skipLabel}
     </a>
-    <Header />
+    <Header lang={lang} />
     <main
       id="main"
       class:list={[
@@ -112,6 +136,6 @@ const ogLocale = locale;
     >
       <slot />
     </main>
-    <Footer />
+    <Footer lang={lang} />
   </body>
 </html>

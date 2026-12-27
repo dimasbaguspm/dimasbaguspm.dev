@@ -1,0 +1,497 @@
+---
+import {
+  Activity,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Database,
+  Lock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  ShieldCheck,
+  Wrench,
+} from "@lucide/astro";
+import type { GetStaticPaths } from "astro";
+import Base from "../../../layouts/Base.astro";
+import SectionHead from "../../../components/SectionHead.astro";
+import { getContent, LANGS, localePath, normalizeLang } from "../../../data/site";
+
+export const getStaticPaths = (() =>
+  LANGS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
+
+const lang = normalizeLang(Astro.params.lang);
+const t = (en: string, id: string) => (lang === "id" ? id : en);
+const content = getContent(lang);
+
+const waNumber = "6287748207313";
+const email = "dimas.bagus.pm@gmail.com";
+
+const copy =
+  lang === "id"
+    ? {
+        pageTitle: "Jaga Website & Server | Mulai Rp 50.000/bulan",
+        pageDescription:
+          "Website selalu online, aman, dan ter-backup. Kami urus server, SSL, backup, dan update. Mulai Rp 50.000/bulan.",
+        prefill: "Halo, saya mau tanya layanan jaga website mulai Rp 50.000/bulan.",
+        heroTitle: "Website aman dan online, tanpa kamu pusing.",
+        heroLead: "Kami urus server, SSL, backup, dan update. Kamu fokus ke bisnis. Mulai ",
+        heroPrice: "Rp 50.000/bulan",
+        chatWa: "Chat WhatsApp",
+        seePrice: "Lihat harga",
+        audience: "Untuk UMKM, toko online, klinik, sekolah, dan tim produk.",
+        statusAria: "Yang dijaga setiap bulan",
+        statusTitle: "Yang dijaga tiap bulan",
+        statusHeading: "Beres, tinggal jalan.",
+        foundingBadge: "Harga mulai",
+        statusOk1: "Terpantau",
+        statusOk2: "Aktif",
+        statusOk3: "Aman",
+        statusOk4: "Rutin",
+        statusNote: "Monitoring 24/7. Support WhatsApp jam kerja WIB.",
+        statusItems: ["Website online", "SSL / HTTPS", "Backup harian", "Update keamanan"],
+        includedEyebrow: "Yang kamu dapat",
+        includedIntro: "Semua perawatan dasar, sudah termasuk.",
+        included: [
+          {
+            title: "Setup & migrasi",
+            text: "Bantu pindah website, atur domain dan SSL.",
+          },
+          {
+            title: "Selalu online",
+            text: "Server dipantau 24/7.",
+          },
+          {
+            title: "SSL / HTTPS",
+            text: "Sertifikat aman diperbarui otomatis.",
+          },
+          {
+            title: "Backup harian",
+            text: "Bisa dikembalikan kalau ada masalah.",
+          },
+          {
+            title: "Update keamanan",
+            text: "Server rutin diperbarui.",
+          },
+          {
+            title: "Support WhatsApp",
+            text: "Chat di jam kerja WIB.",
+          },
+        ],
+        noteText: "Untuk tim produk: deploy dan kelola VPS juga tersedia. Tinggal tanya.",
+        pricingEyebrow: "Harga",
+        pricingTitle: "Satu harga, jelas.",
+        monthlyLabel: "Perawatan website",
+        monthlyUnit: "/bulan",
+        monthlyDesc:
+          "Sudah termasuk monitoring, SSL, backup harian, update keamanan, dan support WhatsApp jam kerja WIB.",
+        monthlyCta: "Chat WhatsApp",
+        pricingNote: "Harga menyesuaikan untuk aplikasi atau CMS yang lebih kompleks.",
+        faqEyebrow: "FAQ",
+        faqTitle: "Pertanyaan singkat.",
+        faqs: [
+          {
+            q: "Domain tetap milik saya?",
+            a: "Ya, tetap atas nama kamu.",
+          },
+          {
+            q: "Website saya sudah ada, bisa pindah?",
+            a: "Bisa. Kami cek dulu, lalu bantu pindahkan.",
+          },
+          {
+            q: "Support kapan saja?",
+            a: "WhatsApp jam kerja WIB. Server tetap dipantau 24/7.",
+          },
+          {
+            q: "Kalau butuh perubahan?",
+            a: "Perubahan kecil 1x per bulan sudah termasuk. Perubahan besar dibicarakan terpisah.",
+          },
+        ],
+        finalEyebrow: "Siap dibantu?",
+        finalTitle: "Mau website diurus aja?",
+        finalDesc: "Chat WhatsApp dan ceritakan kondisi website kamu. Tanya-tanya dulu boleh.",
+        emailCta: "Kirim email",
+        emailSubject: "Tanya Jaga Website",
+        serviceName: "Jaga Website & Server",
+        unitText: "per bulan",
+      }
+    : {
+        pageTitle: "Jaga Website & Server Care | From Rp 50.000/month",
+        pageDescription:
+          "Your website stays online, safe, and backed up. We handle servers, SSL, backups, and updates. From Rp 50.000/month.",
+        prefill: "Hi, I'd like to ask about the website care service from Rp 50.000/month.",
+        heroTitle: "Your website stays online. You focus on the business.",
+        heroLead: "We handle servers, SSL, backups, and updates. Starting from ",
+        heroPrice: "Rp 50.000/month",
+        chatWa: "Chat on WhatsApp",
+        seePrice: "See pricing",
+        audience: "For small businesses, online stores, clinics, schools, and product teams.",
+        statusAria: "What we look after every month",
+        statusTitle: "Looked after monthly",
+        statusHeading: "Sorted, you're covered.",
+        foundingBadge: "Starting price",
+        statusOk1: "Monitored",
+        statusOk2: "Active",
+        statusOk3: "Safe",
+        statusOk4: "Routine",
+        statusNote: "Monitored 24/7. WhatsApp support during working hours WIB.",
+        statusItems: ["Website online", "SSL / HTTPS", "Daily backups", "Security updates"],
+        includedEyebrow: "What you get",
+        includedIntro: "All the basic care, included.",
+        included: [
+          {
+            title: "Setup & migration",
+            text: "Move your site, set up domain and SSL.",
+          },
+          {
+            title: "Always online",
+            text: "Servers monitored 24/7.",
+          },
+          {
+            title: "SSL / HTTPS",
+            text: "Security certificate renewed automatically.",
+          },
+          {
+            title: "Daily backups",
+            text: "Restore anytime something breaks.",
+          },
+          {
+            title: "Security updates",
+            text: "Server patched regularly.",
+          },
+          {
+            title: "WhatsApp support",
+            text: "Message us during working hours WIB.",
+          },
+        ],
+        noteText: "For product teams: VPS deployment and management are available too. Just ask.",
+        pricingEyebrow: "Pricing",
+        pricingTitle: "One clear price.",
+        monthlyLabel: "Website care",
+        monthlyUnit: "/month",
+        monthlyDesc:
+          "Includes monitoring, SSL, daily backups, security updates, and WhatsApp support during working hours WIB.",
+        monthlyCta: "Message on WhatsApp",
+        pricingNote: "Pricing adjusts for more complex apps or CMS setups.",
+        faqEyebrow: "FAQ",
+        faqTitle: "Quick answers.",
+        faqs: [
+          {
+            q: "Do I own my domain?",
+            a: "Yes, it stays under your name.",
+          },
+          {
+            q: "I already have a website. Can you move it?",
+            a: "Yes. We check it first, then move it carefully.",
+          },
+          {
+            q: "When is support available?",
+            a: "WhatsApp during working hours WIB. Servers are still monitored 24/7.",
+          },
+          {
+            q: "What about changes?",
+            a: "One small change per month is included. Bigger changes can be quoted separately.",
+          },
+        ],
+        finalEyebrow: "Need a hand?",
+        finalTitle: "Want your website handled?",
+        finalDesc:
+          "Message on WhatsApp and tell us how your site is doing. Questions first are fine.",
+        emailCta: "Send an email",
+        emailSubject: "Question about Jaga Website",
+        serviceName: "Jaga Website & Server Care",
+        unitText: "per month",
+      };
+
+const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(copy.prefill)}`;
+const icons = [Wrench, Activity, Lock, Database, ShieldCheck, MessageCircle];
+const pageUrlPath = `${content.site.url}/${lang}/services/deployment-care`;
+const service = content.services.find((item) => item.slug === "deployment-care")!;
+
+const serviceLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: copy.serviceName,
+  description: copy.pageDescription,
+  url: pageUrlPath,
+  areaServed: { "@type": "Country", name: "Indonesia" },
+  inLanguage: lang,
+  provider: {
+    "@type": "Person",
+    name: content.identity.name,
+    email,
+    address: { "@type": "PostalAddress", addressLocality: "Yogyakarta", addressCountry: "ID" },
+  },
+  offers: {
+    "@type": "Offer",
+    price: "50000",
+    priceCurrency: "IDR",
+    priceSpecification: {
+      "@type": "UnitPriceSpecification",
+      price: "50000",
+      priceCurrency: "IDR",
+      unitText: copy.unitText,
+    },
+  },
+};
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: copy.faqs.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+const jsonLd = [serviceLd, faqLd];
+---
+
+<Base
+  lang={lang}
+  title={copy.pageTitle}
+  description={copy.pageDescription}
+  canonical={pageUrlPath}
+  image={`/og/${lang}/services/deployment-care.png`}
+  locale={lang === "id" ? "id_ID" : "en_US"}
+  jsonLd={jsonLd}
+>
+  <nav
+    aria-label="Breadcrumb"
+    class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-muted"
+  >
+    <a href={localePath(lang, "/")} class="hover:text-accent">
+      {t("Home", "Beranda")}
+    </a>
+    <span aria-hidden="true" class="mx-1.5 text-accent">
+      {" "}
+      /{" "}
+    </span>
+    <a href={localePath(lang, "/services")} class="hover:text-accent">
+      {t("Services", "Layanan")}
+    </a>
+    <span aria-hidden="true" class="mx-1.5 text-accent">
+      {" "}
+      /{" "}
+    </span>
+    <span aria-current="page" class="text-ink">
+      {service.title}
+    </span>
+  </nav>
+
+  <header class="mt-6 border-b border-rule pb-10">
+    <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+      <div>
+        <p class="eyebrow">{service.title}</p>
+        <h1 class="mt-3 max-w-3xl text-balance text-[clamp(2.4rem,6vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.04em]">
+          {copy.heroTitle}
+        </h1>
+        <p class="mt-4 max-w-2xl text-[1.02rem] leading-relaxed text-ink-soft">
+          {copy.heroLead}
+          <strong class="font-semibold text-ink">{copy.heroPrice}</strong>.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a href={waHref} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <MessageCircle class="h-4 w-4" aria-hidden="true" />
+            {copy.chatWa}
+            <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a href="#harga" class="btn btn-ghost">
+            {copy.seePrice}
+          </a>
+        </div>
+        <p class="mt-4 inline-flex items-start gap-2 text-sm leading-relaxed text-muted">
+          <MapPin class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          {copy.audience}
+        </p>
+      </div>
+
+      <aside
+        class="rounded-[22px_5px_22px_5px] border border-rule border-t-2 border-t-accent bg-surface/90 p-5 shadow-[0_18px_45px_-32px_rgba(36,49,44,0.45)]"
+        aria-label={copy.statusAria}
+      >
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-[0.66rem] font-extrabold uppercase tracking-[0.12em] text-muted">
+              {copy.statusTitle}
+            </p>
+            <h2 class="mt-1 text-[1.35rem] font-semibold leading-tight tracking-[-0.03em]">
+              {copy.statusHeading}
+            </h2>
+          </div>
+          <span class="inline-flex items-center whitespace-nowrap rounded-full border border-rule-strong px-2.5 py-1 text-[0.6rem] font-extrabold uppercase tracking-[0.08em] text-accent">
+            {copy.foundingBadge}
+          </span>
+        </div>
+        <ul class="mt-4 border-t border-rule">
+          {[copy.statusOk1, copy.statusOk2, copy.statusOk3, copy.statusOk4].map((ok, index) => (
+            <li class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 border-b border-rule py-2.5 text-[0.86rem]">
+              <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+              <span>{copy.statusItems[index]}</span>
+              <span class="inline-flex items-center gap-1 text-[0.7rem] font-semibold text-ink-soft">
+                <Check class="h-3.5 w-3.5 text-accent" aria-hidden="true" /> {ok}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-3 text-xs leading-relaxed text-muted">{copy.statusNote}</p>
+      </aside>
+    </div>
+  </header>
+
+  <section id="layanan" class="mt-14" aria-labelledby="included-heading">
+    <SectionHead num="01" title={copy.includedEyebrow} id="included-heading" />
+    <p class="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-muted">{copy.includedIntro}</p>
+    <ul class="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+      {copy.included.map((item, index) => {
+        const Icon = icons[index] ?? ShieldCheck;
+        return (
+          <li class="flex items-start gap-3">
+            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px_2px_10px_2px] bg-[var(--signal-soft)] text-ink">
+              <Icon class="h-[18px] w-[18px]" aria-hidden="true" />
+            </span>
+            <div>
+              <h3 class="text-[0.95rem] font-semibold">{item.title}</h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted">{item.text}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="mt-6 rounded-[18px_4px_18px_4px] border border-rule bg-surface/70 px-4 py-3 text-sm leading-relaxed text-muted">
+      {copy.noteText}
+    </p>
+  </section>
+
+  <section id="harga" class="mt-16" aria-labelledby="pricing-heading">
+    <SectionHead num="02" title={copy.pricingEyebrow} id="pricing-heading" />
+    <div class="mt-6 max-w-2xl rounded-[22px_5px_22px_5px] border border-rule border-t-2 border-t-accent bg-surface/90 p-6 shadow-[0_18px_45px_-32px_rgba(36,49,44,0.45)]">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-[0.66rem] font-extrabold uppercase tracking-[0.12em] text-muted">
+            {copy.monthlyLabel}
+          </p>
+          <p class="mt-2 flex items-baseline gap-1 tabular-nums">
+            <span class="text-base font-semibold text-muted">Rp</span>
+            <span class="text-[clamp(2rem,4vw,2.6rem)] font-bold leading-none tracking-[-0.04em]">
+              50.000
+            </span>
+            <span class="text-sm font-medium text-muted">{copy.monthlyUnit}</span>
+          </p>
+        </div>
+        <span class="inline-flex items-center whitespace-nowrap rounded-full border border-rule-strong px-2.5 py-1 text-[0.6rem] font-extrabold uppercase tracking-[0.08em] text-accent">
+          {copy.foundingBadge}
+        </span>
+      </div>
+      <p class="mt-3 text-sm leading-relaxed text-muted">{copy.monthlyDesc}</p>
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary mt-6 w-full justify-center"
+      >
+        <MessageCircle class="h-4 w-4" aria-hidden="true" />
+        {copy.monthlyCta}
+      </a>
+    </div>
+    <p class="mt-3 text-xs leading-relaxed text-muted">{copy.pricingNote}</p>
+  </section>
+
+  <section id="faq" class="mt-16" aria-labelledby="faq-heading">
+    <SectionHead num="03" title={copy.faqEyebrow} id="faq-heading" />
+    <div class="mt-2 border-t border-rule">
+      {copy.faqs.map((faq) => (
+        <details class="faq-item border-b border-rule">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[0.98rem] font-semibold">
+            <span>{faq.q}</span>
+            <ChevronDown class="faq-chevron h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+          </summary>
+          <p class="max-w-3xl pb-4 text-[0.92rem] leading-relaxed text-muted">{faq.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section
+    class="relative mt-16 overflow-hidden border border-rule bg-surface/90 p-8 sm:p-10"
+    style="border-radius: 28px 6px 28px 6px"
+    aria-labelledby="final-heading"
+  >
+    <div class="pointer-events-none absolute inset-0 opacity-60" aria-hidden="true">
+      <svg
+        class="absolute -right-10 -bottom-8 h-64 w-[34rem] text-[rgba(111,143,127,0.35)]"
+        viewBox="0 0 600 260"
+        fill="none"
+      >
+        <path
+          d="M-10 210C90 170 140 240 240 200S430 120 520 170s120 90 120 90"
+          stroke="currentColor"
+          stroke-width="1"
+        />
+        <path
+          d="M-10 170C90 130 140 200 240 160S430 80 520 130s120 90 120 90"
+          stroke="currentColor"
+          stroke-width="1"
+        />
+        <path
+          d="M-10 130C90 90 140 160 240 120S430 40 520 90s120 90 120 90"
+          stroke="currentColor"
+          stroke-width="1"
+        />
+        <circle cx="430" cy="132" r="5" fill="currentColor" opacity=".7" />
+        <circle cx="430" cy="132" r="22" stroke="currentColor" stroke-width="1" opacity=".6" />
+      </svg>
+    </div>
+    <div class="relative">
+      <p class="eyebrow">{copy.finalEyebrow}</p>
+      <h2
+        id="final-heading"
+        class="mt-4 max-w-2xl text-[clamp(1.8rem,4vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink"
+      >
+        {copy.finalTitle}
+      </h2>
+      <p class="mt-4 max-w-xl text-[1rem] leading-relaxed text-muted">{copy.finalDesc}</p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href={waHref} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          <MessageCircle class="h-4 w-4" aria-hidden="true" />
+          {copy.chatWa}
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+        <a
+          href={`mailto:${email}?subject=${encodeURIComponent(copy.emailSubject)}`}
+          class="btn btn-ghost"
+        >
+          <Mail class="h-4 w-4" aria-hidden="true" />
+          {copy.emailCta}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <a
+    href={waHref}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="fixed bottom-4 right-4 z-40 inline-flex items-center justify-center gap-2 rounded-full border border-rule-strong bg-ink px-4 py-3 text-sm font-semibold text-paper shadow-[0_12px_30px_-12px_rgba(36,49,44,0.55)] transition hover:opacity-90 sm:bottom-6 sm:right-6"
+    aria-label={copy.chatWa}
+  >
+    <MessageCircle class="h-5 w-5" aria-hidden="true" />
+    <span>{copy.chatWa}</span>
+    <ArrowRight class="h-4 w-4" aria-hidden="true" />
+  </a>
+</Base>
+
+<style>
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-chevron {
+      transition: none;
+    }
+  }
+</style>

@@ -13,29 +13,30 @@ import {
   ShieldCheck,
   Users,
 } from "@lucide/astro";
-import Base from "../layouts/Base.astro";
-import SectionHead from "../components/SectionHead.astro";
-import BrandIcon from "../components/BrandIcon.astro";
-import {
-  differentiators,
-  experience,
-  featuredProjects,
-  identity,
-  services,
-  site,
-  skills,
-} from "../data/site";
-import { formatDate, getSortedPosts, isoDate, postPath } from "../lib/posts";
-import { personSchema, profilePageSchema, websiteSchema } from "../lib/schema";
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import BrandIcon from "../../components/BrandIcon.astro";
+import { getContent, LANGS, localePath, normalizeLang } from "../../data/site";
+import { formatDate, getSortedPosts, isoDate, postPath } from "../../lib/posts";
+import { personSchema, profilePageSchema, websiteSchema } from "../../lib/schema";
 
-const allPosts = await getSortedPosts();
+export const getStaticPaths = (() =>
+  LANGS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
+
+const lang = normalizeLang(Astro.params.lang);
+const t = (en: string, id: string) => (lang === "id" ? id : en);
+const content = getContent(lang);
+const { differentiators, experience, identity, services, site, skills } = content;
+const featuredProjects = content.projects.filter((project) => project.featured);
+const allPosts = await getSortedPosts(lang);
 const posts = allPosts.slice(0, 3);
-const canonical = `${site.url}/`;
-const title = `${identity.shortName} — ${identity.role}`;
+const canonical = `${site.url}/${lang}`;
+const title = `${identity.shortName} - ${identity.role}`;
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@graph": [personSchema(), websiteSchema(), profilePageSchema(canonical)],
+  "@graph": [personSchema(lang), websiteSchema(lang), profilePageSchema(canonical, lang)],
 };
 
 const experienceSnapshot = experience.slice(0, 5);
@@ -49,7 +50,7 @@ const serviceIcons = {
   "monitoring-reliability": Radar,
   "qa-engineering": ShieldCheck,
   "security-review": Lock,
-  deployment: Cloud,
+  "deployment-care": Cloud,
 } as const;
 
 const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
@@ -60,10 +61,11 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
 ---
 
 <Base
+  lang={lang}
   title={title}
   description={identity.headline}
   canonical={canonical}
-  image="/og/home.png"
+  image={`/og/${lang}/home.png`}
   type="profile"
   jsonLd={jsonLd}
   mainClass="flex-1"
@@ -81,14 +83,17 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
         {identity.headline}
       </p>
       <p class="hero-coords mt-5 inline-flex items-center gap-2">
-        <MapPin class="h-4 w-4" aria-hidden="true" /> {identity.location} · remote
+        <MapPin class="h-4 w-4" aria-hidden="true" /> {identity.location} · {t("remote", "remote")}
       </p>
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <a href={`mailto:${identity.email}?subject=Project%20inquiry`} class="btn btn-primary">
-          Start a project <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        <a
+          href={`mailto:${identity.email}?subject=${encodeURIComponent(t("Project inquiry", "Tanya proyek"))}`}
+          class="btn btn-primary"
+        >
+          {t("Start a project", "Mulai proyek")} <ArrowRight class="h-4 w-4" aria-hidden="true" />
         </a>
         <a href="/cv.pdf" download="Dimas-Bagus-Prayogo-Mukti-CV.pdf" class="btn btn-ghost">
-          Download CV
+          {t("Download CV", "Unduh CV")}
         </a>
       </div>
       <div class="hero-links mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2">
@@ -106,17 +111,17 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
     <section aria-labelledby="services-heading">
       <SectionHead
         num="01"
-        title="Services"
+        title={t("Services", "Layanan")}
         id="services-heading"
-        href="/services"
-        linkLabel="All services"
+        href={localePath(lang, "/services")}
+        linkLabel={t("All services", "Semua layanan")}
       />
       <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {services.map((service, index) => {
           const Icon = serviceIcons[service.slug as keyof typeof serviceIcons] ?? Monitor;
           return (
             <a
-              href={`/services/${service.slug}`}
+              href={localePath(lang, `/services/${service.slug}`)}
               class="group rounded-[18px_4px_18px_4px] border border-rule bg-surface/90 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-rule-strong hover:bg-surface"
             >
               <div class="flex items-start justify-between gap-4">
@@ -130,7 +135,7 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
               </h3>
               <p class="mt-2 text-[0.95rem] leading-relaxed text-muted">{service.summary}</p>
               <span class="mt-5 inline-flex items-center gap-2 text-sm text-ink-soft">
-                Learn more{" "}
+                {t("Learn more", "Lihat detail")}{" "}
                 <ArrowUpRight
                   class="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden="true"
@@ -143,7 +148,7 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
     </section>
 
     <section aria-labelledby="why-heading" class="mt-16">
-      <SectionHead num="02" title="Why work with me" id="why-heading" />
+      <SectionHead num="02" title={t("Why work with me", "Kenapa pilih saya")} id="why-heading" />
       <ul class="mt-2 grid gap-x-10 sm:grid-cols-2">
         {differentiators.map((item) => (
           <li class="border-b border-rule py-5">
@@ -157,10 +162,10 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
     <section aria-labelledby="experience-heading" class="mt-16">
       <SectionHead
         num="03"
-        title="Experience"
+        title={t("Experience", "Pengalaman")}
         id="experience-heading"
         href="/cv"
-        linkLabel="Full CV"
+        linkLabel={t("Full CV", "CV lengkap")}
       />
       <ol class="mt-2">
         {experienceSnapshot.map((company) => {
@@ -183,15 +188,15 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
     <section aria-labelledby="projects-heading" class="mt-16">
       <SectionHead
         num="04"
-        title="Projects"
+        title={t("Projects", "Proyek")}
         id="projects-heading"
-        href="/projects"
-        linkLabel="All projects"
+        href={localePath(lang, "/projects")}
+        linkLabel={t("All projects", "Semua proyek")}
       />
       <div class="mt-2">
         {featuredProjects.map((project, index) => (
           <a
-            href={`/projects/${project.slug}`}
+            href={localePath(lang, `/projects/${project.slug}`)}
             class="group grid gap-3 border-b border-rule py-5 sm:grid-cols-[2rem_12rem_1fr] sm:gap-6"
           >
             <span class="hidden pt-0.5 text-sm text-muted sm:block">0{index + 1}</span>
@@ -206,7 +211,7 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
     </section>
 
     <section aria-labelledby="skills-heading" class="mt-16">
-      <SectionHead num="05" title="Skills" id="skills-heading" />
+      <SectionHead num="05" title={t("Skills", "Keahlian")} id="skills-heading" />
       <dl class="mt-4 grid gap-x-10 gap-y-4 sm:grid-cols-2">
         {skills.map((group) => (
           <div class="border-b border-rule pb-4">
@@ -222,20 +227,20 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
     <section aria-labelledby="notes-heading" class="mt-16">
       <SectionHead
         num="06"
-        title="Notes"
+        title={t("Notes", "Catatan")}
         id="notes-heading"
-        href="/posts"
-        linkLabel={`All ${allPosts.length} notes`}
+        href={localePath(lang, "/posts")}
+        linkLabel={t(`All ${allPosts.length} notes`, `Semua ${allPosts.length} catatan`)}
       />
       <ul class="mt-2">
         {posts.map((post) => (
           <li>
             <a
-              href={postPath(post)}
+              href={postPath(lang, post)}
               class="group grid gap-1 border-b border-rule py-4 sm:grid-cols-[8rem_1fr] sm:items-baseline sm:gap-6"
             >
               <time datetime={isoDate(post.data.pubDate)} class="text-sm text-muted">
-                {formatDate(post.data.pubDate)}
+                {formatDate(post.data.pubDate, lang)}
               </time>
               <span class="font-medium group-hover:text-ink-soft">{post.data.title}</span>
             </a>
@@ -274,16 +279,23 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
         </svg>
       </div>
       <div class="relative">
-        <p class="eyebrow">Let’s work together</p>
+        <p class="eyebrow">{t("Let’s work together", "Yuk kerja bareng")}</p>
         <h2 class="mt-4 max-w-2xl text-[clamp(1.8rem,4vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
-          Have a project in mind?
+          {t("Have a project in mind?", "Punya proyek atau ide?")}
         </h2>
         <p class="mt-4 max-w-xl text-[1rem] leading-relaxed text-muted">
-          Share what needs solving. Expect a reply within one business day.
+          {t(
+            "Share what needs solving. Expect a reply within one business day.",
+            "Ceritain apa yang mau diselesaikan. Nanti dibalas dalam 1 hari kerja.",
+          )}
         </p>
         <div class="mt-8 flex flex-wrap items-center gap-4">
-          <a href={`mailto:${identity.email}?subject=Project%20inquiry`} class="btn btn-primary">
-            Start a conversation <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          <a
+            href={`mailto:${identity.email}?subject=${encodeURIComponent(t("Project inquiry", "Tanya proyek"))}`}
+            class="btn btn-primary"
+          >
+            {t("Start a conversation", "Mulai ngobrol")}{" "}
+            <ArrowRight class="h-4 w-4" aria-hidden="true" />
           </a>
           <a
             href={`mailto:${identity.email}`}

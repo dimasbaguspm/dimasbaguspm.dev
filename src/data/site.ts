@@ -1,5 +1,6 @@
-// Single source of truth for personal branding, offers, projects, and CV.
-// Edit here; every page and the /cv PDF are rebuilt from this file.
+import { idContent } from "./site.id";
+// English content + shared types. Indonesian translations live in site.id.ts.
+// Edit here; every page and the /cv PDF are rebuilt from these files.
 
 export interface Link {
   label: string;
@@ -191,18 +192,18 @@ export const services: Service[] = [
     relatedTags: ["review"],
   },
   {
-    slug: "deployment",
-    title: "Deployment",
-    tagline: "Get your product online without the server headaches.",
+    slug: "deployment-care",
+    title: "Deployment & Website Care",
+    tagline: "Launch it, then let us keep it online and healthy.",
     summary:
-      "Deploy and manage client projects on a managed VPS, with a setup that stays simple, stable, and easy to maintain.",
+      "Deploy and manage projects on a managed VPS, with ongoing website care from Rp 50.000/month: updates, backups, SSL, monitoring, and small changes.",
     deliverables: [
-      "VPS setup and deployment",
-      "Domain, SSL, and environment configuration",
-      "Ongoing updates and basic maintenance",
+      "VPS setup, domain, SSL, and environment",
+      "Monitoring, security updates, and daily backups",
+      "Small changes help and WhatsApp support",
     ],
     audience:
-      "Clients who want their project deployed and managed without handling server work themselves.",
+      "Product teams that need deployment help and small businesses that want their website looked after.",
     relatedProjectSlugs: ["noxis", "spenicle"],
     relatedTags: ["review", "writing"],
   },
@@ -489,3 +490,49 @@ export const projects: Project[] = [
 export const testimonials: Testimonial[] = [];
 
 export const featuredProjects = projects.filter((p) => p.featured);
+
+export type Lang = "en" | "id";
+
+export const LANGS: Lang[] = ["en", "id"];
+export const DEFAULT_LANG: Lang = "en";
+
+export function normalizeLang(value: unknown): Lang {
+  return value === "id" ? "id" : "en";
+}
+
+export function localePath(lang: Lang, path = "/"): string {
+  if (!path || path === "/") return `/${lang}`;
+  return `/${lang}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export interface Content {
+  site: typeof site;
+  identity: typeof identity;
+  services: Service[];
+  differentiators: { title: string; text: string }[];
+  skills: { group: string; items: string[] }[];
+  experience: Experience[];
+  education: typeof education;
+  certifications: string[];
+  languages: typeof languages;
+  projects: Project[];
+  testimonials: Testimonial[];
+}
+
+const enContent: Content = {
+  site,
+  identity,
+  services,
+  differentiators,
+  skills,
+  experience,
+  education,
+  certifications,
+  languages,
+  projects,
+  testimonials,
+};
+
+export function getContent(lang: Lang): Content {
+  return lang === "id" ? idContent : enContent;
+}

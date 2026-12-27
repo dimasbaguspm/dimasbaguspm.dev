@@ -1,42 +1,60 @@
 ---
 import { Share2 } from "@lucide/astro";
+import type { Lang } from "../data/site";
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = "en" } = Astro.props;
+const label = lang === "id" ? "Bagikan" : "Share";
+const copied = lang === "id" ? "Tersalin" : "Copied";
 ---
 
 <button
   type="button"
   data-share
+  data-label={label}
+  data-copied={copied}
   class="inline-flex items-center gap-1.5 rounded-[2px] border border-rule px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-muted transition-colors hover:border-accent hover:text-accent"
 >
   <Share2 class="h-3.5 w-3.5" aria-hidden="true" />
-  <span data-share-label>Share</span>
+  <span data-share-label>{label}</span>
 </button>
 
 <script>
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-share]")) {
-    button.addEventListener("click", async () => {
-      const data = { title: document.title, url: window.location.href };
-      const label = button.querySelector("[data-share-label]");
-      const flash = (text: string) => {
-        if (!label) return;
-        label.textContent = text;
-        window.setTimeout(() => {
-          label.textContent = "Share";
-        }, 1500);
-      };
-      if (navigator.share) {
-        try {
-          await navigator.share(data);
-          return;
-        } catch (error) {
-          if ((error as DOMException)?.name === "AbortError") return;
+  const bindShare = () => {
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-share]")) {
+      if (button.dataset.bound === "1") continue;
+      button.dataset.bound = "1";
+      button.addEventListener("click", async () => {
+        const data = { title: document.title, url: window.location.href };
+        const label = button.querySelector("[data-share-label]");
+        const original = button.dataset.label || "Share";
+        const copied = button.dataset.copied || "Copied";
+        const flash = (text: string) => {
+          if (!label) return;
+          label.textContent = text;
+          window.setTimeout(() => {
+            label.textContent = original;
+          }, 1500);
+        };
+        if (navigator.share) {
+          try {
+            await navigator.share(data);
+            return;
+          } catch (error) {
+            if ((error as DOMException)?.name === "AbortError") return;
+          }
         }
-      }
-      try {
-        await navigator.clipboard.writeText(data.url);
-        flash("Copied");
-      } catch {
-        window.prompt("Copy link:", data.url);
-      }
-    });
-  }
+        try {
+          await navigator.clipboard.writeText(data.url);
+          flash(copied);
+        } catch {
+          window.prompt("Copy link:", data.url);
+        }
+      });
+    }
+  };
+  bindShare();
+  document.addEventListener("astro:page-load", bindShare);
 </script>

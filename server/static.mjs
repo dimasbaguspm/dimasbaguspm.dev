@@ -33,6 +33,24 @@ const SECURITY_HEADERS = {
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://s3-api.dimasbaguspm.dev; media-src 'self' https://s3-api.dimasbaguspm.dev; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
 };
 
+const SUPPORTED_LANGS = ["en", "id"];
+
+export function detectLang(header) {
+  if (!header) return "en";
+  const ranked = String(header)
+    .split(",")
+    .map((part) => {
+      const [tag, ...params] = part.trim().split(";");
+      const qPart = params.find((param) => param.trim().startsWith("q="));
+      const q = qPart ? Number(qPart.trim().slice(2)) : 1;
+      return { lang: tag.trim().toLowerCase().split("-")[0], q: Number.isFinite(q) ? q : 0 };
+    })
+    .filter((item) => item.lang && item.q > 0)
+    .sort((a, b) => b.q - a.q);
+  const first = ranked.find((item) => SUPPORTED_LANGS.includes(item.lang));
+  return first ? first.lang : "en";
+}
+
 export function resolveStatic(distDir, urlPath) {
   if (!urlPath.startsWith("/")) return null;
   if (/\.(br|gz)$/.test(urlPath)) return null;
@@ -80,18 +98,45 @@ export function createRequestHandler(distDir = path.resolve("dist")) {
       res.end("Method not allowed");
       return;
     }
-    const urlPath = new URL(req.url || "/", "http://localhost").pathname;
+
+    const url = new URL(req.url || "/", "http://localhost");
+    const urlPath = url.pathname;
+    const acceptLanguage = req.headers["accept-language"];
+    const pathLang = urlPath.match(/^\/(en|id)(?:\/|$)/)?.[1];
+    const lang = pathLang || detectLang(acceptLanguage);
+
+    const localizedExists = (prefix, pathName) =>
+      Boolean(resolveStatic(root, `/${prefix}${pathName === "/" ? "" : pathName}`));
+
+    // Device language detection: unprefixed pages redirect to /en or /id.
+    let redirectPath = null;
+    if (urlPath === "/") {
+      redirectPath = `/${lang}`;
+    } else if (!pathLang && localizedExists("en", urlPath)) {
+      redirectPath = `/${lang}${urlPath}`;
+    }
+    if (redirectPath) {
+      res.writeHead(302, {
+        ...SECURITY_HEADERS,
+        Location: `${redirectPath}${url.search}`,
+        Vary: "Accept-Language",
+        "Cache-Control": "private, no-store",
+      });
+      res.end();
+      return;
+    }
+
     let file = resolveStatic(root, urlPath);
     let status = 200;
     if (!file) {
-      const notFound = resolveStatic(root, "/404.html");
-      if (!notFound) {
+      const fallback = `/${lang}/404`;
+      file = resolveStatic(root, fallback) || resolveStatic(root, "/404.html");
+      status = 404;
+      if (!file) {
         res.writeHead(404, SECURITY_HEADERS);
         res.end("Not found");
         return;
       }
-      file = notFound;
-      status = 404;
     }
     const ext = path.extname(file).toLowerCase();
     const headers = {

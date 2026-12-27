@@ -1,17 +1,11 @@
-import {
-  certifications,
-  education,
-  identity,
-  projects,
-  services,
-  site,
-  skills,
-} from "../data/site";
+import { getContent, type Lang } from "../data/site";
 
-export const personId = `${site.url}/#person`;
-export const websiteId = `${site.url}/#website`;
+export const personId = "https://dimasbaguspm.dev/#person";
+export const websiteId = "https://dimasbaguspm.dev/#website";
 
-export function personSchema() {
+export function personSchema(lang: Lang = "en") {
+  const { site, identity, services, skills, education, certifications, projects } =
+    getContent(lang);
   return {
     "@type": "Person",
     "@id": personId,
@@ -21,7 +15,7 @@ export function personSchema() {
     description: identity.headline,
     url: site.url,
     email: `mailto:${identity.email}`,
-    image: `${site.url}/og/home.png`,
+    image: `${site.url}/og/${lang}/home.png`,
     address: {
       "@type": "PostalAddress",
       addressLocality: "Yogyakarta",
@@ -31,7 +25,8 @@ export function personSchema() {
       ...new Set(skills.flatMap((group) => group.items)),
       ...services.map((service) => service.title),
     ],
-    knowsLanguage: ["English", "Indonesian", "Chinese"],
+    knowsLanguage:
+      lang === "id" ? ["Inggris", "Indonesia", "Mandarin"] : ["English", "Indonesian", "Chinese"],
     alumniOf: education.map((entry) => ({
       "@type": "CollegeOrUniversity",
       name: entry.institution,
@@ -46,30 +41,33 @@ export function personSchema() {
       itemOffered: { "@type": "Service", name: service.title },
     })),
     worksFor: { "@type": "Organization", name: "SoftwareSeni" },
-    owns: projects
-      .slice(0, 4)
-      .map((project) => ({ "@type": "SoftwareApplication", name: project.name })),
+    owns: projects.slice(0, 4).map((project) => ({
+      "@type": "SoftwareApplication",
+      name: project.name,
+    })),
   };
 }
 
-export function websiteSchema() {
+export function websiteSchema(lang: Lang = "en") {
+  const { site, identity } = getContent(lang);
   return {
     "@type": "WebSite",
     "@id": websiteId,
-    url: site.url,
+    url: `${site.url}/${lang}`,
     name: identity.name,
     description: site.description,
-    inLanguage: "en",
+    inLanguage: lang,
     publisher: { "@id": personId },
   };
 }
 
-export function profilePageSchema(canonical: string) {
+export function profilePageSchema(canonical: string, lang: Lang = "en") {
+  const { identity } = getContent(lang);
   return {
     "@type": "ProfilePage",
     "@id": `${canonical}#profile`,
     url: canonical,
-    name: `${identity.name} — ${identity.role}`,
+    name: `${identity.name} - ${identity.role}`,
     isPartOf: { "@id": websiteId },
     mainEntity: { "@id": personId },
   };

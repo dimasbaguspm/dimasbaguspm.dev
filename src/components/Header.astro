@@ -1,14 +1,20 @@
 ---
 import { Download, Menu, Orbit, X } from "@lucide/astro";
-import { identity } from "../data/site";
+import { getContent, localePath, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { identity } = getContent(lang);
 
 const nav = [
-  { label: "Services", href: "/services" },
-  { label: "Projects", href: "/projects" },
-  { label: "Notes", href: "/posts" },
+  { label: lang === "id" ? "Layanan" : "Services", href: localePath(lang, "/services") },
+  { label: lang === "id" ? "Proyek" : "Projects", href: localePath(lang, "/projects") },
+  { label: lang === "id" ? "Catatan" : "Notes", href: localePath(lang, "/posts") },
 ];
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/+$/, "") || "/";
-const isActive = (href: string) => path === href || (href !== "/" && path.startsWith(`${href}/`));
+const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="site-header z-50 px-4">
@@ -17,9 +23,9 @@ const isActive = (href: string) => path === href || (href !== "/" && path.starts
     style="border-radius: 18px 4px 18px 4px"
   >
     <a
-      href="/"
+      href={localePath(lang, "/")}
       class="flex shrink-0 items-center gap-2 py-2"
-      aria-label={`${identity.shortName} - home`}
+      aria-label={`${identity.shortName} - ${lang === "id" ? "beranda" : "home"}`}
     >
       <Orbit class="h-[18px] w-[18px] text-accent" stroke-width={1.9} aria-hidden="true" />
       <span class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-ink sm:text-[0.72rem]">
@@ -28,7 +34,10 @@ const isActive = (href: string) => path === href || (href !== "/" && path.starts
     </a>
 
     <div class="flex items-center gap-2 sm:gap-5">
-      <nav aria-label="Primary" class="hidden items-center gap-x-5 sm:flex">
+      <nav
+        aria-label={lang === "id" ? "Navigasi utama" : "Primary"}
+        class="hidden items-center gap-x-5 sm:flex"
+      >
         {nav.map((item) => (
           <a
             href={item.href}
@@ -57,7 +66,7 @@ const isActive = (href: string) => path === href || (href !== "/" && path.starts
       <button
         type="button"
         class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rule bg-surface/70 text-ink sm:hidden"
-        aria-label="Open menu"
+        aria-label={lang === "id" ? "Buka menu" : "Open menu"}
         aria-expanded="false"
         aria-controls="mobile-nav"
         data-menu-open
@@ -77,23 +86,23 @@ const isActive = (href: string) => path === href || (href !== "/" && path.starts
   <button
     type="button"
     class="absolute inset-0 bg-[rgba(36,49,44,0.18)] backdrop-blur-[2px]"
-    aria-label="Close menu"
+    aria-label={lang === "id" ? "Tutup menu" : "Close menu"}
     data-menu-close
   ></button>
   <div class="absolute inset-x-0 bottom-0 rounded-t-[24px] border border-rule bg-paper/95 p-5 pb-8 shadow-[0_-12px_40px_rgba(36,49,44,0.12)]">
     <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-rule-strong"></div>
     <div class="flex items-center justify-between gap-4">
-      <p class="text-sm font-semibold text-ink">Menu</p>
+      <p class="text-sm font-semibold text-ink">{lang === "id" ? "Menu" : "Menu"}</p>
       <button
         type="button"
         class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rule bg-surface text-ink"
-        aria-label="Close menu"
+        aria-label={lang === "id" ? "Tutup menu" : "Close menu"}
         data-menu-close
       >
         <X class="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
-    <nav aria-label="Mobile" class="mt-5 grid gap-2">
+    <nav aria-label={lang === "id" ? "Navigasi mobile" : "Mobile"} class="mt-5 grid gap-2">
       {nav.map((item) => (
         <a
           href={item.href}
@@ -116,7 +125,7 @@ const isActive = (href: string) => path === href || (href !== "/" && path.starts
         data-menu-link
       >
         <Download class="h-4 w-4" aria-hidden="true" />
-        Download CV
+        {lang === "id" ? "Unduh CV" : "Download CV"}
       </a>
     </nav>
   </div>

@@ -1,53 +1,65 @@
 ---
 import { ArrowLeft, ArrowRight } from "@lucide/astro";
-import Base from "../../layouts/Base.astro";
-import ShareButton from "../../components/ShareButton.astro";
-import { render, type CollectionEntry } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import ShareButton from "../../../components/ShareButton.astro";
+import { render } from "astro:content";
 import type { GetStaticPaths } from "astro";
-import { identity, site } from "../../data/site";
+import { getContent, LANGS, normalizeLang, type Lang } from "../../../data/site";
 import {
   formatDate,
   getSortedPosts,
   isoDate,
   postPath,
+  postSlug,
   postTagPath,
   readingTime,
-} from "../../lib/posts";
-import { breadcrumbSchema, personId, websiteSchema } from "../../lib/schema";
+  type Post,
+} from "../../../lib/posts";
+import { breadcrumbSchema, personId, websiteSchema } from "../../../lib/schema";
 
 export const getStaticPaths = (async () => {
-  const posts = await getSortedPosts();
-  return posts.map((post, index) => ({
-    params: { slug: post.id },
-    props: {
-      post,
-      newer: posts[index - 1],
-      older: posts[index + 1],
-    },
-  }));
+  const paths: {
+    params: { lang: string; slug: string };
+    props: { post: Post; newer?: Post; older?: Post };
+  }[] = [];
+  for (const lang of LANGS) {
+    const posts = await getSortedPosts(lang);
+    posts.forEach((post, index) => {
+      paths.push({
+        params: { lang, slug: postSlug(post) },
+        props: { post, newer: posts[index - 1], older: posts[index + 1] },
+      });
+    });
+  }
+  return paths;
 }) satisfies GetStaticPaths;
 
 interface Props {
-  post: CollectionEntry<"posts">;
-  newer?: CollectionEntry<"posts">;
-  older?: CollectionEntry<"posts">;
+  post: Post;
+  newer?: Post;
+  older?: Post;
 }
 
+const lang: Lang = normalizeLang(Astro.params.lang);
+const t = (en: string, id: string) => (lang === "id" ? id : en);
+const content = getContent(lang);
+const { identity, site } = content;
 const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
-const canonical = `${site.url}${postPath(post)}`;
-const ogImage = `/og/posts/${post.id}.png`;
-const title = `${post.data.title} — ${identity.name}`;
+const slug = postSlug(post);
+const canonical = `${site.url}/${lang}/posts/${slug}`;
+const ogImage = `/og/${lang}/posts/${slug}.png`;
+const title = `${post.data.title} - ${identity.name}`;
 const published = isoDate(post.data.pubDate);
-const minutes = readingTime(post.body);
+const minutes = readingTime(post.body, lang);
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    websiteSchema(),
+    websiteSchema(lang),
     breadcrumbSchema([
-      { name: "Home", item: `${site.url}/` },
-      { name: "Notes", item: `${site.url}/posts` },
+      { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },
+      { name: t("Notes", "Catatan"), item: `${site.url}/${lang}/posts` },
       { name: post.data.title, item: canonical },
     ]),
     {
@@ -60,7 +72,7 @@ const jsonLd = {
       datePublished: published,
       dateModified: published,
       image: `${site.url}${ogImage}`,
-      inLanguage: "en",
+      inLanguage: lang,
       author: { "@id": personId },
       publisher: { "@id": personId },
       keywords: post.data.tags.join(", "),
@@ -71,6 +83,7 @@ const jsonLd = {
 ---
 
 <Base
+  lang={lang}
   title={title}
   description={post.data.description}
   canonical={canonical}
@@ -83,19 +96,21 @@ const jsonLd = {
       aria-label="Breadcrumb"
       class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-muted"
     >
-      <a href="/" class="hover:text-accent">
-        Home
+      <a href={`/${lang}`} class="hover:text-accent">
+        {t("Home", "Beranda")}
       </a>
       <span aria-hidden="true" class="mx-1.5 text-accent">
         /
       </span>
-      <a href="/posts" class="hover:text-accent">
-        Notes
+      <a href={`/${lang}/posts`} class="hover:text-accent">
+        {t("Notes", "Catatan")}
       </a>
     </nav>
 
     <header class="mt-6 border-b border-rule pb-7">
-      <p class="eyebrow">Note · {formatDate(post.data.pubDate)}</p>
+      <p class="eyebrow">
+        {t("Note", "Catatan")} · {formatDate(post.data.pubDate, lang)}
+      </p>
       <h1 class="mt-3 max-w-4xl text-balance text-[clamp(2.1rem,5.2vw,3.4rem)] font-extrabold leading-[1.02] tracking-[-0.04em]">
         {post.data.title}
       </h1>
@@ -104,33 +119,33 @@ const jsonLd = {
     <div class="mt-8 grid gap-10 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-14">
       <aside class="lg:sticky lg:top-28 lg:h-fit">
         <p class="text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-muted">
-          Written by
+          {t("Written by", "Ditulis oleh")}
         </p>
         <p class="mt-1 text-sm font-bold">{identity.name}</p>
         <dl class="mt-4 space-y-2 text-[0.76rem] text-muted">
           <div class="flex gap-2 border-b border-rule pb-2">
-            <dt class="w-14 shrink-0 font-extrabold uppercase tracking-[0.1em] text-[0.6rem]">
-              Date
+            <dt class="w-14 shrink-0 text-[0.6rem] font-extrabold uppercase tracking-[0.1em]">
+              {t("Date", "Tanggal")}
             </dt>
             <dd>
-              <time datetime={published}>{formatDate(post.data.pubDate)}</time>
+              <time datetime={published}>{formatDate(post.data.pubDate, lang)}</time>
             </dd>
           </div>
           <div class="flex gap-2 border-b border-rule pb-2">
-            <dt class="w-14 shrink-0 font-extrabold uppercase tracking-[0.1em] text-[0.6rem]">
-              Length
+            <dt class="w-14 shrink-0 text-[0.6rem] font-extrabold uppercase tracking-[0.1em]">
+              {t("Length", "Durasi")}
             </dt>
             <dd>{minutes}</dd>
           </div>
         </dl>
         <div class="mt-4">
-          <ShareButton />
+          <ShareButton lang={lang} />
         </div>
         {post.data.tags.length > 0 && (
-          <ul class="mt-4 flex flex-wrap gap-x-3 gap-y-1.5" aria-label="Tags">
+          <ul class="mt-4 flex flex-wrap gap-x-3 gap-y-1.5" aria-label={t("Tags", "Tag")}>
             {post.data.tags.map((tag) => (
               <li>
-                <a href={postTagPath(tag)} class="tag hover:text-accent">
+                <a href={postTagPath(lang, tag)} class="tag hover:text-accent">
                   #{tag}
                 </a>
               </li>
@@ -139,10 +154,10 @@ const jsonLd = {
         )}
         <p class="mt-6">
           <a
-            href="/posts"
+            href={`/${lang}/posts`}
             class="inline-flex items-center gap-1.5 text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-accent hover:text-ink"
           >
-            <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" /> All notes
+            <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" /> {t("All notes", "Semua catatan")}
           </a>
         </p>
       </aside>
@@ -153,12 +168,12 @@ const jsonLd = {
         </div>
 
         <nav
-          aria-label="More notes"
+          aria-label={t("More notes", "Catatan lain")}
           class="no-print mt-12 flex flex-wrap justify-between gap-4 border-t border-rule pt-5 text-sm"
         >
           {older ? (
             <a
-              href={postPath(older)}
+              href={postPath(lang, older)}
               class="inline-flex max-w-[48%] items-start gap-1.5 text-[0.8rem] font-semibold text-accent underline"
             >
               <ArrowLeft class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -169,7 +184,7 @@ const jsonLd = {
           )}
           {newer ? (
             <a
-              href={postPath(newer)}
+              href={postPath(lang, newer)}
               class="ml-auto inline-flex max-w-[48%] items-start justify-end gap-1.5 text-right text-[0.8rem] font-semibold text-accent underline"
             >
               {newer.data.title}

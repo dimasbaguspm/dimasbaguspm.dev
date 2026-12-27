@@ -3,7 +3,8 @@
 Personal site of **Dimas Bagus Prayogo Mukti** - services, projects, notes, and a downloadable CV. Fully static, no runtime API or database.
 
 - **Astro 7** static build, **Tailwind CSS 4**, self-hosted **Plus Jakarta Sans**, lazy Three.js terrain scene (home hero only, static SVG + reduced-motion fallback)
-- Content and offers live in [`src/data/site.ts`](src/data/site.ts) and Markdown posts in [`content/posts/`](content/posts/)
+- Bilingual (`en` / `id`) with automatic device language detection (`Accept-Language`) and no manual language switcher
+- Content lives in [`src/data/site.ts`](src/data/site.ts) (English), [`src/data/site.id.ts`](src/data/site.id.ts) (Indonesian), and Markdown posts in `content/posts/en/` + `content/posts/id/`
 - **One container**: Node 24 serves the static files (stdlib only, no runtime dependencies)
 - SEO: static OG images, ATS-style `/cv` with build-time `cv.pdf`, RSS, sitemap, JSON-LD, security headers
 
@@ -33,7 +34,7 @@ pnpm format:check     # oxfmt
 
 Post media is referenced by URL from Markdown (currently `s3-api.dimasbaguspm.dev`). If you move media, update the URLs in `content/posts/`.
 
-Edit content, commit, push to `main`.
+Edit content, commit, push to `main`. English and Indonesian pages are built under `/en` and `/id`; the Node server redirects unprefixed paths like `/` or `/services` based on the device `Accept-Language` header.
 
 ## Run it (single container)
 

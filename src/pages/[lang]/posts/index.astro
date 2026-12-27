@@ -1,0 +1,83 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "../../../layouts/Base.astro";
+import PostList from "../../../components/PostList.astro";
+import { getContent, LANGS, normalizeLang } from "../../../data/site";
+import { getSortedPosts } from "../../../lib/posts";
+import { breadcrumbSchema, websiteSchema } from "../../../lib/schema";
+
+export const getStaticPaths = (() =>
+  LANGS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
+
+const lang = normalizeLang(Astro.params.lang);
+const t = (en: string, id: string) => (lang === "id" ? id : en);
+const content = getContent(lang);
+const { identity, site } = content;
+const posts = await getSortedPosts(lang);
+const canonical = `${site.url}/${lang}/posts`;
+const title = `${t("Notes", "Catatan")} - ${identity.name}`;
+const description = t(
+  "Honest notes and reviews on software engineering, self-hosted tools, everyday life, and learning.",
+  "Catatan jujur dan review soal software engineering, tools self-hosted, keseharian, dan proses belajar.",
+);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    websiteSchema(lang),
+    breadcrumbSchema([
+      { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },
+      { name: t("Notes", "Catatan"), item: canonical },
+    ]),
+    {
+      "@type": "Blog",
+      "@id": `${canonical}#blog`,
+      url: canonical,
+      name: t("Notes", "Catatan"),
+      description,
+      inLanguage: lang,
+      author: { "@id": `${site.url}/#person` },
+      blogPost: posts.map((post) => ({
+        "@type": "BlogPosting",
+        headline: post.data.title,
+        datePublished: post.data.pubDate.toISOString().slice(0, 10),
+        url: `${site.url}/${lang}/posts/${post.id.split("/").slice(1).join("/")}`,
+      })),
+    },
+  ],
+};
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  canonical={canonical}
+  image={`/og/${lang}/posts.png`}
+  jsonLd={jsonLd}
+>
+  <nav
+    aria-label="Breadcrumb"
+    class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-muted"
+  >
+    <a href={`/${lang}`} class="hover:text-accent">
+      {t("Home", "Beranda")}
+    </a>
+    <span aria-hidden="true" class="mx-1 text-accent">
+      /
+    </span>
+    <span aria-current="page" class="text-ink">
+      {t("Notes", "Catatan")}
+    </span>
+  </nav>
+  <div class="mt-6">
+    <PostList
+      lang={lang}
+      title={`${t("Notes", "Catatan")} (${posts.length})`}
+      description={t(
+        "Occasional writing on software, self-hosted tools, and everyday life. Also available via RSS.",
+        "Tulisan sesekali soal software, tools self-hosted, dan keseharian. Bisa juga dibaca lewat RSS.",
+      )}
+      posts={posts}
+    />
+  </div>
+</Base>

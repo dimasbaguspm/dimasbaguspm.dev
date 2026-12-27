@@ -1,0 +1,26 @@
+---
+import { LANGS, normalizeLang } from "../../../data/site";
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = normalizeLang(Astro.params.lang);
+const target = `/${lang}/services/deployment-care`;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={`https://dimasbaguspm.dev/${lang}/services/deployment-care`} />
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target);
+    </script>
+  </head>
+  <body>
+    <p>
+      <a href={target}>Lanjut ke Deployment &amp; Perawatan Website</a>
+    </p>
+  </body>
+</html>

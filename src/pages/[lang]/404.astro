@@ -1,0 +1,56 @@
+---
+import type { GetStaticPaths } from "astro";
+import { ArrowRight } from "@lucide/astro";
+import Base from "../../layouts/Base.astro";
+import { getContent, LANGS, localePath, normalizeLang } from "../../data/site";
+
+export const getStaticPaths = (() =>
+  LANGS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
+
+const lang = normalizeLang(Astro.params.lang);
+const t = (en: string, id: string) => (lang === "id" ? id : en);
+const { identity } = getContent(lang);
+---
+
+<Base
+  lang={lang}
+  title={`${t("Page not found", "Halaman tidak ditemukan")} - ${identity.name}`}
+  description={t(
+    "The page you were looking for does not exist.",
+    "Halaman yang kamu cari tidak ada.",
+  )}
+  noindex
+>
+  <section class="panel corner-ticks max-w-3xl p-8 sm:p-12">
+    <p class="eyebrow">{t("Error 404", "Error 404")}</p>
+    <p class="mt-4 text-[clamp(4rem,12vw,7rem)] font-extrabold leading-none tracking-[-0.05em] text-accent">
+      404
+    </p>
+    <h1 class="mt-4 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+      {t("Signal lost.", "Halaman hilang.")}
+    </h1>
+    <p class="mt-3 max-w-xl text-[0.98rem] leading-relaxed text-ink-soft">
+      {t(
+        "This page does not exist or has moved. Try one of these instead:",
+        "Halaman ini nggak ada atau sudah pindah. Coba ke salah satu halaman ini:",
+      )}
+    </p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href={localePath(lang, "/")} class="btn btn-primary">
+        {t("Home", "Beranda")} <ArrowRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+      <a href={localePath(lang, "/services")} class="btn btn-ghost">
+        {t("Services", "Layanan")}
+      </a>
+      <a href={localePath(lang, "/projects")} class="btn btn-ghost">
+        {t("Projects", "Proyek")}
+      </a>
+      <a href="/cv" class="btn btn-ghost">
+        CV
+      </a>
+      <a href={localePath(lang, "/posts")} class="btn btn-ghost">
+        {t("Notes", "Catatan")}
+      </a>
+    </div>
+  </section>
+</Base>

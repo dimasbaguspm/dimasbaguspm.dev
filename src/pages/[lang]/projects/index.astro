@@ -1,26 +1,36 @@
 ---
 import { ArrowRight, ExternalLink } from "@lucide/astro";
-import Base from "../../layouts/Base.astro";
-import { identity, projects, site } from "../../data/site";
-import { breadcrumbSchema, websiteSchema } from "../../lib/schema";
+import type { GetStaticPaths } from "astro";
+import Base from "../../../layouts/Base.astro";
+import { getContent, LANGS, localePath, normalizeLang } from "../../../data/site";
+import { breadcrumbSchema, websiteSchema } from "../../../lib/schema";
 
-const title = `Projects — ${identity.name}`;
-const description =
-  "Open-source and self-hosted projects by Dimas Bagus Prayogo Mukti: Spenicle, Manhes, Noxis, SyntaxDiff, Uncover64, Versaur, and BundleState.";
-const canonical = `${site.url}/projects`;
+export const getStaticPaths = (() =>
+  LANGS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
+
+const lang = normalizeLang(Astro.params.lang);
+const t = (en: string, id: string) => (lang === "id" ? id : en);
+const content = getContent(lang);
+const { identity, projects, site } = content;
+const title = `${t("Projects", "Proyek")} - ${identity.name}`;
+const description = t(
+  "Open-source and self-hosted projects by Dimas Bagus Prayogo Mukti: Spenicle, Manhes, Noxis, SyntaxDiff, Uncover64, Versaur, and BundleState.",
+  "Proyek open-source dan self-hosted buatan Dimas Bagus Prayogo Mukti: SnapToJSON, Spenicle, Manhes, Noxis, SyntaxDiff, Uncover64, Versaur, dan BundleState.",
+);
+const canonical = `${site.url}/${lang}/projects`;
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    websiteSchema(),
+    websiteSchema(lang),
     breadcrumbSchema([
-      { name: "Home", item: `${site.url}/` },
-      { name: "Projects", item: canonical },
+      { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },
+      { name: t("Projects", "Proyek"), item: canonical },
     ]),
     {
       "@type": "CollectionPage",
       "@id": `${canonical}#collection`,
       url: canonical,
-      name: "Projects",
+      name: t("Projects", "Proyek"),
       isPartOf: { "@id": `${site.url}/#website` },
       about: { "@id": `${site.url}/#person` },
       mainEntity: {
@@ -38,35 +48,38 @@ const jsonLd = {
 ---
 
 <Base
+  lang={lang}
   title={title}
   description={description}
   canonical={canonical}
-  image="/og/projects.png"
+  image={`/og/${lang}/projects.png`}
   jsonLd={jsonLd}
 >
   <nav
     aria-label="Breadcrumb"
     class="text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-muted"
   >
-    <a href="/" class="hover:text-accent">
-      Home
+    <a href={localePath(lang, "/")} class="hover:text-accent">
+      {t("Home", "Beranda")}
     </a>
     <span aria-hidden="true" class="mx-1.5 text-accent">
       /
     </span>
     <span aria-current="page" class="text-ink">
-      Projects
+      {t("Projects", "Proyek")}
     </span>
   </nav>
 
   <header class="mt-6 border-b border-rule pb-8">
-    <p class="eyebrow">What I build</p>
+    <p class="eyebrow">{t("What I build", "Yang saya bangun")}</p>
     <h1 class="mt-3 text-[clamp(2.4rem,6.5vw,4rem)] font-extrabold leading-[0.98] tracking-[-0.04em]">
-      Projects
+      {t("Projects", "Proyek")}
     </h1>
     <p class="mt-4 max-w-2xl text-[1rem] leading-relaxed text-ink-soft">
-      Self-hosted tools, developer utilities, and libraries I build and maintain. Everything is open
-      source on GitHub.
+      {t(
+        "Self-hosted tools, developer utilities, and libraries I build and maintain. Everything is open source on GitHub.",
+        "Tools self-hosted, utilitas developer, dan library yang saya bangun dan rawat. Semua ada di GitHub dan bisa dipakai.",
+      )}
     </p>
   </header>
 
@@ -83,7 +96,7 @@ const jsonLd = {
           <div>
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2 class="text-[1.35rem] font-extrabold leading-tight tracking-[-0.03em] sm:text-[1.5rem]">
-                <a href={`/projects/${project.slug}`} class="hover:text-accent">
+                <a href={localePath(lang, `/projects/${project.slug}`)} class="hover:text-accent">
                   {project.name}
                 </a>
               </h2>
@@ -107,10 +120,10 @@ const jsonLd = {
             </p>
           </div>
           <a
-            href={`/projects/${project.slug}`}
+            href={localePath(lang, `/projects/${project.slug}`)}
             class="inline-flex items-center gap-1.5 self-start text-[0.68rem] font-extrabold uppercase tracking-[0.12em] text-accent hover:text-ink"
           >
-            Details <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+            {t("Details", "Detail")} <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </article>
       </li>
@@ -147,16 +160,22 @@ const jsonLd = {
       </svg>
     </div>
     <div class="relative">
-      <p class="eyebrow">Open to collaboration</p>
+      <p class="eyebrow">{t("Open to collaboration", "Terbuka buat kolaborasi")}</p>
       <h2 class="mt-4 max-w-2xl text-[clamp(1.8rem,4vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
-        Want to build something together?
+        {t("Want to build something together?", "Mau bikin sesuatu bareng?")}
       </h2>
       <p class="mt-4 max-w-xl text-[1rem] leading-relaxed text-muted">
-        If a project here sparks an idea, send a message and let’s talk it through.
+        {t(
+          "If a project here sparks an idea, send a message and let’s talk it through.",
+          "Kalau ada proyek di sini yang bikin muncul ide, kirim pesan aja dan kita ngobrol santai.",
+        )}
       </p>
       <div class="mt-8 flex flex-wrap items-center gap-4">
-        <a href={`mailto:${identity.email}?subject=Collaboration`} class="btn btn-primary">
-          Say hello <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        <a
+          href={`mailto:${identity.email}?subject=${encodeURIComponent(t("Collaboration", "Kolaborasi"))}`}
+          class="btn btn-primary"
+        >
+          {t("Say hello", "Sapa saya")} <ArrowRight class="h-4 w-4" aria-hidden="true" />
         </a>
         <a
           href={`mailto:${identity.email}`}

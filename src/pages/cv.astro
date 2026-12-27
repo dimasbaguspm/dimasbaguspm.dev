@@ -23,7 +23,7 @@ const jsonLd = {
   "@graph": [
     websiteSchema(),
     breadcrumbSchema([
-      { name: "Home", item: `${site.url}/` },
+      { name: "Home", item: `${site.url}/en` },
       { name: "CV", item: canonical },
     ]),
     profilePageSchema(canonical),
@@ -36,7 +36,7 @@ const jsonLd = {
   title={title}
   description={description}
   canonical={canonical}
-  image="/og/cv.png"
+  image="/og/en/cv.png"
   bodyClass="cv-page"
   jsonLd={jsonLd}
 >
@@ -45,7 +45,7 @@ const jsonLd = {
       aria-label="Breadcrumb"
       class="text-[0.66rem] font-bold uppercase tracking-[0.14em] text-muted"
     >
-      <a href="/" class="hover:text-accent">
+      <a href="/en" class="hover:text-accent">
         Home
       </a>
       <span aria-hidden="true" class="mx-1 text-accent">
