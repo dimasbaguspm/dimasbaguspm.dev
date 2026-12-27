@@ -19,7 +19,12 @@ import SectionHead from "../../components/SectionHead.astro";
 import BrandIcon from "../../components/BrandIcon.astro";
 import { getContent, LANGS, localePath, normalizeLang } from "../../data/site";
 import { formatDate, getSortedPosts, isoDate, postPath } from "../../lib/posts";
-import { personSchema, profilePageSchema, websiteSchema } from "../../lib/schema";
+import {
+  personSchema,
+  professionalServiceSchema,
+  profilePageSchema,
+  websiteSchema,
+} from "../../lib/schema";
 
 export const getStaticPaths = (() =>
   LANGS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
@@ -36,7 +41,12 @@ const title = `${identity.shortName} - ${identity.role}`;
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@graph": [personSchema(lang), websiteSchema(lang), profilePageSchema(canonical, lang)],
+  "@graph": [
+    personSchema(lang),
+    websiteSchema(lang),
+    professionalServiceSchema(lang),
+    profilePageSchema(canonical, lang),
+  ],
 };
 
 const experienceSnapshot = experience.slice(0, 5);

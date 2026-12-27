@@ -16,6 +16,13 @@ import type { GetStaticPaths } from "astro";
 import Base from "../../../layouts/Base.astro";
 import SectionHead from "../../../components/SectionHead.astro";
 import { getContent, LANGS, localePath, normalizeLang } from "../../../data/site";
+import {
+  breadcrumbSchema,
+  personId,
+  personSchema,
+  professionalServiceSchema,
+  websiteSchema,
+} from "../../../lib/schema";
 
 export const getStaticPaths = (() =>
   LANGS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
@@ -209,23 +216,27 @@ const pageUrlPath = `${content.site.url}/${lang}/services/deployment-care`;
 const service = content.services.find((item) => item.slug === "deployment-care")!;
 
 const serviceLd = {
-  "@context": "https://schema.org",
   "@type": "Service",
+  "@id": `${pageUrlPath}#service`,
   name: copy.serviceName,
   description: copy.pageDescription,
+  serviceType: copy.serviceName,
   url: pageUrlPath,
-  areaServed: { "@type": "Country", name: "Indonesia" },
+  image: `${content.site.url}/og/${lang}/services/deployment-care.png`,
+  areaServed: [
+    { "@type": "Country", name: "Indonesia" },
+    { "@type": "Place", name: "Worldwide" },
+  ],
+  availableLanguage: ["English", "Indonesian"],
   inLanguage: lang,
-  provider: {
-    "@type": "Person",
-    name: content.identity.name,
-    email,
-    address: { "@type": "PostalAddress", addressLocality: "Yogyakarta", addressCountry: "ID" },
-  },
+  provider: { "@id": personId },
+  isPartOf: { "@id": `${content.site.url}/#website` },
   offers: {
     "@type": "Offer",
     price: "50000",
     priceCurrency: "IDR",
+    availability: "https://schema.org/InStock",
+    url: pageUrlPath,
     priceSpecification: {
       "@type": "UnitPriceSpecification",
       price: "50000",
@@ -235,15 +246,32 @@ const serviceLd = {
   },
 };
 const faqLd = {
-  "@context": "https://schema.org",
   "@type": "FAQPage",
+  "@id": `${pageUrlPath}#faq`,
+  url: pageUrlPath,
+  name: copy.faqTitle,
+  inLanguage: lang,
   mainEntity: copy.faqs.map((item) => ({
     "@type": "Question",
     name: item.q,
     acceptedAnswer: { "@type": "Answer", text: item.a },
   })),
 };
-const jsonLd = [serviceLd, faqLd];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    personSchema(lang),
+    websiteSchema(lang),
+    professionalServiceSchema(lang),
+    breadcrumbSchema([
+      { name: t("Home", "Beranda"), item: `${content.site.url}/${lang}` },
+      { name: t("Services", "Layanan"), item: `${content.site.url}/${lang}/services` },
+      { name: service.title, item: pageUrlPath },
+    ]),
+    serviceLd,
+    faqLd,
+  ],
+};
 ---
 
 <Base

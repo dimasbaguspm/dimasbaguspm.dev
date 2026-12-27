@@ -3,7 +3,7 @@ import { ArrowRight, ExternalLink } from "@lucide/astro";
 import type { GetStaticPaths } from "astro";
 import Base from "../../../layouts/Base.astro";
 import { getContent, LANGS, localePath, normalizeLang } from "../../../data/site";
-import { breadcrumbSchema, websiteSchema } from "../../../lib/schema";
+import { breadcrumbSchema, personId, websiteSchema } from "../../../lib/schema";
 
 export const getStaticPaths = (() =>
   LANGS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
@@ -32,13 +32,13 @@ const jsonLd = {
       url: canonical,
       name: t("Projects", "Proyek"),
       isPartOf: { "@id": `${site.url}/#website` },
-      about: { "@id": `${site.url}/#person` },
+      about: { "@id": personId },
       mainEntity: {
         "@type": "ItemList",
         itemListElement: projects.map((project, index) => ({
           "@type": "ListItem",
           position: index + 1,
-          url: `${site.url}/projects/${project.slug}`,
+          url: `${site.url}/${lang}/projects/${project.slug}`,
           name: project.name,
         })),
       },

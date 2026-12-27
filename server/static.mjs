@@ -89,6 +89,13 @@ function cacheHeader(urlPath, file, status) {
   return "public, max-age=3600";
 }
 
+export function legacyRedirect(urlPath, lang) {
+  if (urlPath === "/jaga") return `/${lang}/services/deployment-care`;
+  const match = urlPath.match(/^\/(?:(en|id)\/)?services\/(deployment|jaga-website)$/);
+  if (!match) return null;
+  return `/${match[1] || lang}/services/deployment-care`;
+}
+
 export function createRequestHandler(distDir = path.resolve("dist")) {
   const root = path.resolve(distDir);
   return (req, res) => {
@@ -107,6 +114,18 @@ export function createRequestHandler(distDir = path.resolve("dist")) {
 
     const localizedExists = (prefix, pathName) =>
       Boolean(resolveStatic(root, `/${prefix}${pathName === "/" ? "" : pathName}`));
+
+    // Legacy service URLs: permanent redirect to the merged service page.
+    const legacy = legacyRedirect(urlPath, lang);
+    if (legacy) {
+      res.writeHead(301, {
+        ...SECURITY_HEADERS,
+        Location: `${legacy}${url.search}`,
+        Vary: "Accept-Language",
+      });
+      res.end();
+      return;
+    }
 
     // Device language detection: unprefixed pages redirect to /en or /id.
     let redirectPath = null;

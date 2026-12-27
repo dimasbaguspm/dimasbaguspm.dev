@@ -4,7 +4,7 @@ import Base from "../../../../layouts/Base.astro";
 import PostList from "../../../../components/PostList.astro";
 import { getContent, LANGS, normalizeLang, type Lang } from "../../../../data/site";
 import { getSortedPosts, type Post } from "../../../../lib/posts";
-import { breadcrumbSchema, websiteSchema } from "../../../../lib/schema";
+import { breadcrumbSchema, personSchema, websiteSchema } from "../../../../lib/schema";
 
 export const getStaticPaths = (async () => {
   const paths: { params: { lang: string; tag: string }; props: { tag: string; posts: Post[] } }[] =
@@ -41,12 +41,31 @@ const description = t(
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
+    personSchema(lang),
     websiteSchema(lang),
     breadcrumbSchema([
       { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },
       { name: t("Notes", "Catatan"), item: `${site.url}/${lang}/posts` },
       { name: `#${tag}`, item: canonical },
     ]),
+    {
+      "@type": "CollectionPage",
+      "@id": `${canonical}#collection`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: lang,
+      isPartOf: { "@id": `${site.url}/#website` },
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: posts.map((post, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: post.data.title,
+          url: `${site.url}/${lang}/posts/${post.id.split("/").slice(1).join("/")}`,
+        })),
+      },
+    },
   ],
 };
 ---

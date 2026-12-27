@@ -4,7 +4,13 @@ import Base from "../../../layouts/Base.astro";
 import type { GetStaticPaths } from "astro";
 import { getContent, LANGS, localePath, normalizeLang, type Lang } from "../../../data/site";
 import { getSortedPosts, formatDate, isoDate, postPath } from "../../../lib/posts";
-import { breadcrumbSchema, websiteSchema } from "../../../lib/schema";
+import {
+  breadcrumbSchema,
+  personId,
+  personSchema,
+  professionalServiceSchema,
+  websiteSchema,
+} from "../../../lib/schema";
 
 export const getStaticPaths = (() =>
   LANGS.flatMap((lang) =>
@@ -37,7 +43,9 @@ const title = `${service.title} - ${identity.name}`;
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
+    personSchema(lang),
     websiteSchema(lang),
+    professionalServiceSchema(lang),
     breadcrumbSchema([
       { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },
       { name: t("Services", "Layanan"), item: `${site.url}/${lang}/services` },
@@ -48,10 +56,16 @@ const jsonLd = {
       "@id": `${canonical}#service`,
       name: service.title,
       description: service.summary,
+      serviceType: service.title,
       url: canonical,
-      provider: { "@type": "Person", name: identity.name, url: `${site.url}/${lang}` },
-      areaServed: "Worldwide",
+      provider: { "@id": personId },
+      areaServed: [
+        { "@type": "Country", name: "Indonesia" },
+        { "@type": "Place", name: "Worldwide" },
+      ],
+      availableLanguage: ["English", "Indonesian"],
       inLanguage: lang,
+      isPartOf: { "@id": `${site.url}/#website` },
     },
   ],
 };

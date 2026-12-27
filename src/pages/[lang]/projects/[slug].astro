@@ -3,7 +3,7 @@ import { ArrowLeft, ExternalLink } from "@lucide/astro";
 import Base from "../../../layouts/Base.astro";
 import type { GetStaticPaths } from "astro";
 import { getContent, LANGS, localePath, normalizeLang } from "../../../data/site";
-import { breadcrumbSchema, websiteSchema } from "../../../lib/schema";
+import { breadcrumbSchema, personId, personSchema, websiteSchema } from "../../../lib/schema";
 
 export const getStaticPaths = (() =>
   LANGS.flatMap((lang) =>
@@ -23,6 +23,7 @@ const title = `${project.name} - ${identity.name}`;
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
+    personSchema(lang),
     websiteSchema(lang),
     breadcrumbSchema([
       { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },
@@ -38,7 +39,10 @@ const jsonLd = {
       codeRepository: project.links.find((link) => link.label === "GitHub")?.href,
       sameAs: project.links.map((link) => link.href),
       programmingLanguage: project.stack,
-      author: { "@type": "Person", name: identity.name, url: `${site.url}/${lang}` },
+      image: `${site.url}/og/${lang}/projects/${project.slug}.png`,
+      inLanguage: lang,
+      author: { "@id": personId },
+      isPartOf: { "@id": `${site.url}/#website` },
     },
   ],
 };

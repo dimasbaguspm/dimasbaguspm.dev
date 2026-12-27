@@ -15,7 +15,7 @@ import {
   readingTime,
   type Post,
 } from "../../../lib/posts";
-import { breadcrumbSchema, personId, websiteSchema } from "../../../lib/schema";
+import { breadcrumbSchema, personId, personSchema, websiteSchema } from "../../../lib/schema";
 
 export const getStaticPaths = (async () => {
   const paths: {
@@ -52,10 +52,12 @@ const ogImage = `/og/${lang}/posts/${slug}.png`;
 const title = `${post.data.title} - ${identity.name}`;
 const published = isoDate(post.data.pubDate);
 const minutes = readingTime(post.body, lang);
+const wordCount = (post.body ?? "").trim().split(/\s+/).filter(Boolean).length;
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
+    personSchema(lang),
     websiteSchema(lang),
     breadcrumbSchema([
       { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },
@@ -68,15 +70,18 @@ const jsonLd = {
       headline: post.data.title,
       description: post.data.description,
       url: canonical,
-      mainEntityOfPage: canonical,
+      mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
       datePublished: published,
       dateModified: published,
       image: `${site.url}${ogImage}`,
       inLanguage: lang,
       author: { "@id": personId },
       publisher: { "@id": personId },
+      isPartOf: { "@id": `${site.url}/#website` },
       keywords: post.data.tags.join(", "),
       articleSection: post.data.tags,
+      wordCount,
+      timeRequired: `PT${Math.max(1, Math.ceil(wordCount / 200))}M`,
     },
   ],
 };

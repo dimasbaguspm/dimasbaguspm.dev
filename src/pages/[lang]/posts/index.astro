@@ -4,7 +4,7 @@ import Base from "../../../layouts/Base.astro";
 import PostList from "../../../components/PostList.astro";
 import { getContent, LANGS, normalizeLang } from "../../../data/site";
 import { getSortedPosts } from "../../../lib/posts";
-import { breadcrumbSchema, websiteSchema } from "../../../lib/schema";
+import { breadcrumbSchema, personSchema, websiteSchema } from "../../../lib/schema";
 
 export const getStaticPaths = (() =>
   LANGS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
@@ -23,6 +23,7 @@ const description = t(
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
+    personSchema(lang),
     websiteSchema(lang),
     breadcrumbSchema([
       { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },

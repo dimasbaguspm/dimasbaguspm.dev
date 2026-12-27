@@ -4,7 +4,12 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { createRequestHandler, detectLang, resolveStatic } from "../server/static.mjs";
+import {
+  createRequestHandler,
+  detectLang,
+  legacyRedirect,
+  resolveStatic,
+} from "../server/static.mjs";
 
 let distDir;
 let server;
@@ -76,6 +81,27 @@ test("redirects unprefixed routes based on device language", async () => {
   });
   assert.equal(enPost.status, 302);
   assert.equal(enPost.headers.location, "/en/posts/test-post");
+});
+
+test("redirects legacy service URLs permanently to deployment-care", async () => {
+  assert.equal(legacyRedirect("/jaga", "id"), "/id/services/deployment-care");
+  assert.equal(legacyRedirect("/services/deployment", "en"), "/en/services/deployment-care");
+  assert.equal(legacyRedirect("/id/services/jaga-website", "id"), "/id/services/deployment-care");
+  assert.equal(legacyRedirect("/en/services/deployment-care", "en"), null);
+
+  const jaga = await req("/jaga", { headers: { "accept-language": "id-ID" } });
+  assert.equal(jaga.status, 301);
+  assert.equal(jaga.headers.location, "/id/services/deployment-care");
+
+  const oldLocalized = await req("/en/services/deployment?ref=old");
+  assert.equal(oldLocalized.status, 301);
+  assert.equal(oldLocalized.headers.location, "/en/services/deployment-care?ref=old");
+
+  const oldUnprefixed = await req("/services/jaga-website", {
+    headers: { "accept-language": "id-ID" },
+  });
+  assert.equal(oldUnprefixed.status, 301);
+  assert.equal(oldUnprefixed.headers.location, "/id/services/deployment-care");
 });
 
 test("serves localized pages with cleaned URLs and headers", async () => {

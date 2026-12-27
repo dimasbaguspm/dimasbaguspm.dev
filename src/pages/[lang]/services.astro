@@ -16,7 +16,13 @@ import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import { getContent, LANGS, localePath, normalizeLang } from "../../data/site";
-import { breadcrumbSchema, personSchema, websiteSchema } from "../../lib/schema";
+import {
+  breadcrumbSchema,
+  personId,
+  personSchema,
+  professionalServiceSchema,
+  websiteSchema,
+} from "../../lib/schema";
 
 export const getStaticPaths = (() =>
   LANGS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
@@ -45,16 +51,19 @@ const serviceIcons = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
+    personSchema(lang),
     websiteSchema(lang),
+    professionalServiceSchema(lang),
     breadcrumbSchema([
       { name: t("Home", "Beranda"), item: `${site.url}/${lang}` },
       { name: t("Services", "Layanan"), item: canonical },
     ]),
     {
       "@type": "OfferCatalog",
+      "@id": `${canonical}#services`,
       name: t("Services", "Layanan"),
       url: canonical,
-      provider: personSchema(lang),
+      provider: { "@id": personId },
       itemListElement: services.map((service, index) => ({
         "@type": "Offer",
         position: index + 1,
@@ -62,9 +71,9 @@ const jsonLd = {
           "@type": "Service",
           name: service.title,
           description: service.summary,
-          provider: { "@id": `${site.url}/#person` },
+          url: `${site.url}/${lang}/services/${service.slug}`,
+          provider: { "@id": personId },
           areaServed: "Worldwide",
-          url: `${canonical}#${service.slug}`,
         },
       })),
     },
