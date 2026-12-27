@@ -37,12 +37,13 @@ const email = "dimas.bagus.pm@gmail.com";
 const copy =
   lang === "id"
     ? {
-        pageTitle: "Jaga Website & Server | Mulai Rp 50.000/bulan",
+        pageTitle: "Jasa Website & Deployment | Mulai Rp 50.000/bulan",
         pageDescription:
-          "Website selalu online, aman, dan ter-backup. Kami urus server, SSL, backup, dan update. Mulai Rp 50.000/bulan.",
-        prefill: "Halo, saya mau tanya layanan jaga website mulai Rp 50.000/bulan.",
+          "Jasa website & deployment untuk UMKM dan bisnis: website selalu online, SSL aman, backup harian, monitoring server, dan update rutin. Mulai Rp 50.000/bulan.",
+        prefill: "Halo, saya mau tanya jasa website & deployment mulai Rp 50.000/bulan.",
         heroTitle: "Website aman dan online, tanpa kamu pusing.",
-        heroLead: "Kami urus server, SSL, backup, dan update. Kamu fokus ke bisnis. Mulai ",
+        heroLead:
+          "Jasa website, deploy VPS, dan perawatan bulanan. Kami urus server, SSL, backup, dan update. Mulai ",
         heroPrice: "Rp 50.000/bulan",
         chatWa: "Chat WhatsApp",
         seePrice: "Lihat harga",
@@ -62,7 +63,7 @@ const copy =
         included: [
           {
             title: "Setup & migrasi",
-            text: "Bantu pindah website, atur domain dan SSL.",
+            text: "Bantu pindah website, deploy VPS, atur domain dan SSL.",
           },
           {
             title: "Selalu online",
@@ -102,8 +103,8 @@ const copy =
             a: "Ya, tetap atas nama kamu.",
           },
           {
-            q: "Website saya sudah ada, bisa pindah?",
-            a: "Bisa. Kami cek dulu, lalu bantu pindahkan.",
+            q: "Ini jasa website atau jasa deployment?",
+            a: "Dua-duanya. Kami bantu deploy VPS, setup atau pindah website, lalu rawat tiap bulan.",
           },
           {
             q: "Support kapan saja?",
@@ -119,16 +120,19 @@ const copy =
         finalDesc: "Chat WhatsApp dan ceritakan kondisi website kamu. Tanya-tanya dulu boleh.",
         emailCta: "Kirim email",
         emailSubject: "Tanya Jaga Website",
-        serviceName: "Jaga Website & Server",
+        serviceName: "Jasa Website & Deployment",
+        alternateNames: ["Jasa Website", "Jasa Deployment", "Jasa Perawatan Website"],
         unitText: "per bulan",
       }
     : {
-        pageTitle: "Jaga Website & Server Care | From Rp 50.000/month",
+        pageTitle: "Website Care & Deployment Service | From Rp 50.000/month",
         pageDescription:
-          "Your website stays online, safe, and backed up. We handle servers, SSL, backups, and updates. From Rp 50.000/month.",
-        prefill: "Hi, I'd like to ask about the website care service from Rp 50.000/month.",
+          "Website care and deployment service for small businesses: keep your site online, SSL secure, daily backups, server monitoring, and updates. From Rp 50.000/month.",
+        prefill:
+          "Hi, I'd like to ask about the website care & deployment service from Rp 50.000/month.",
         heroTitle: "Your website stays online. You focus on the business.",
-        heroLead: "We handle servers, SSL, backups, and updates. Starting from ",
+        heroLead:
+          "Website care and VPS deployment service. We handle servers, SSL, backups, and updates. Starting from ",
         heroPrice: "Rp 50.000/month",
         chatWa: "Chat on WhatsApp",
         seePrice: "See pricing",
@@ -148,7 +152,7 @@ const copy =
         included: [
           {
             title: "Setup & migration",
-            text: "Move your site, set up domain and SSL.",
+            text: "Move your site, deploy to VPS, set up domain and SSL.",
           },
           {
             title: "Always online",
@@ -188,8 +192,8 @@ const copy =
             a: "Yes, it stays under your name.",
           },
           {
-            q: "I already have a website. Can you move it?",
-            a: "Yes. We check it first, then move it carefully.",
+            q: "Is this a website service or deployment service?",
+            a: "Both. We deploy to VPS, set up or move your site, then look after it monthly.",
           },
           {
             q: "When is support available?",
@@ -206,7 +210,12 @@ const copy =
           "Message on WhatsApp and tell us how your site is doing. Questions first are fine.",
         emailCta: "Send an email",
         emailSubject: "Question about Jaga Website",
-        serviceName: "Jaga Website & Server Care",
+        serviceName: "Website Care & Deployment Service",
+        alternateNames: [
+          "Website Maintenance Service",
+          "VPS Deployment Service",
+          "Website Management Service",
+        ],
         unitText: "per month",
       };
 
@@ -221,6 +230,8 @@ const serviceLd = {
   name: copy.serviceName,
   description: copy.pageDescription,
   serviceType: copy.serviceName,
+  alternateName: copy.alternateNames,
+  category: copy.serviceName,
   url: pageUrlPath,
   image: `${content.site.url}/og/${lang}/services/deployment-care.png`,
   areaServed: [

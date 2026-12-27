@@ -153,7 +153,7 @@ export const idContent: Content = {
       title: "Deployment & Perawatan Website",
       tagline: "Online-kan produknya, lalu biar kami rawat tetap sehat.",
       summary:
-        "Deploy di VPS terkelola dan jaga website tetap aman, ter-backup, dan online mulai Rp 50.000/bulan.",
+        "Jasa website & deploy VPS: website aman, ter-backup, dan online mulai Rp 50.000/bulan.",
       deliverables: [
         "Setup VPS, domain, SSL, dan environment",
         "Monitoring, update keamanan, dan backup harian",
