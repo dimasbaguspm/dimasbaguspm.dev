@@ -18,6 +18,8 @@ interface Props {
   noindex?: boolean;
   bodyClass?: string;
   mainClass?: string;
+  lang?: string;
+  locale?: string;
 }
 
 const {
@@ -30,6 +32,8 @@ const {
   noindex = false,
   bodyClass = "",
   mainClass,
+  lang = "en",
+  locale = "en_US",
 } = Astro.props;
 
 const origin = (Astro.site ?? new URL(site.url)).toString().replace(/\/$/, "");
@@ -44,11 +48,11 @@ const canonicalUrl = canonical
     ? `${origin}/`
     : `${origin}${cleanPath}`;
 const ogImage = new URL(image, origin).toString();
-const ogLocale = "en_US";
+const ogLocale = locale;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
