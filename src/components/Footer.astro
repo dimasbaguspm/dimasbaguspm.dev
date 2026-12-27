@@ -1,5 +1,5 @@
 ---
-import { Mail, Rss } from "@lucide/astro";
+import { Mail, Orbit, Rss } from "@lucide/astro";
 import BrandIcon from "./BrandIcon.astro";
 import { getContent, localePath, type Lang } from "../data/site";
 
@@ -16,43 +16,59 @@ const brandFor: Record<string, "github" | "linkedin" | "x" | null> = {
 };
 ---
 
-<footer class="site-footer">
-  <div class="mx-auto grid w-full max-w-5xl gap-6 px-5 py-8 sm:grid-cols-[1fr_auto] sm:items-end sm:px-6">
-    <div>
-      <p class="text-sm font-extrabold uppercase tracking-[0.12em]">{identity.name}</p>
-      <p class="mt-1 text-xs tracking-[0.04em] text-[var(--footer-muted)]">
-        {identity.role} · {identity.location}
-      </p>
-    </div>
-    <nav
-      aria-label={lang === "id" ? "Profil dan kontak" : "Profiles"}
-      class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.68rem] font-bold uppercase tracking-[0.1em]"
-    >
-      <a href={`mailto:${identity.email}`} class="inline-flex items-center gap-1.5">
-        <Mail class="h-3.5 w-3.5" aria-hidden="true" /> {lang === "id" ? "Email" : "Email"}
-      </a>
-      {identity.links.map((link) => (
+<footer class="site-footer px-4 pb-4 pt-2 sm:px-6">
+  <div
+    class="mx-auto w-full max-w-5xl border border-rule bg-surface/75 px-5 py-6 shadow-[0_18px_45px_-32px_rgba(36,49,44,0.35)] backdrop-blur-md dark:border-white/10 dark:bg-white/5 sm:px-7 sm:py-7"
+    style="border-radius: 22px 5px 22px 5px"
+  >
+    <div class="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
+      <div>
         <a
-          href={link.href}
-          target="_blank"
-          rel="noreferrer me"
-          class="inline-flex items-center gap-1.5"
+          href={localePath(lang, "/")}
+          class="inline-flex items-center gap-2"
+          aria-label={`${identity.shortName} - ${lang === "id" ? "beranda" : "home"}`}
         >
-          {brandFor[link.label] && <BrandIcon name={brandFor[link.label]!} class="h-3.5 w-3.5" />}
-          {link.label}
+          <Orbit class="h-4 w-4 text-accent" stroke-width={1.9} aria-hidden="true" />
+          <span class="text-sm font-extrabold uppercase tracking-[0.12em]">{identity.name}</span>
         </a>
-      ))}
-      <a href={localePath(lang, "/rss.xml")} class="inline-flex items-center gap-1.5">
-        <Rss class="h-3.5 w-3.5" aria-hidden="true" /> RSS
-      </a>
-    </nav>
-  </div>
-  <div class="border-t border-[var(--footer-rule)]">
-    <div class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-5 py-3 text-[0.64rem] uppercase tracking-[0.1em] text-[var(--footer-muted)] sm:px-6">
+        <p class="mt-1.5 pl-6 text-xs tracking-[0.04em] text-muted">
+          {identity.role} · {identity.location}
+        </p>
+      </div>
+      <nav
+        aria-label={lang === "id" ? "Profil dan kontak" : "Profiles"}
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.68rem] font-bold uppercase tracking-[0.1em] text-muted"
+      >
+        <a
+          href={`mailto:${identity.email}`}
+          class="inline-flex items-center gap-1.5 transition-colors hover:text-ink"
+        >
+          <Mail class="h-3.5 w-3.5" aria-hidden="true" /> {lang === "id" ? "Email" : "Email"}
+        </a>
+        {identity.links.map((link) => (
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noreferrer me"
+            class="inline-flex items-center gap-1.5 transition-colors hover:text-ink"
+          >
+            {brandFor[link.label] && <BrandIcon name={brandFor[link.label]!} class="h-3.5 w-3.5" />}
+            {link.label}
+          </a>
+        ))}
+        <a
+          href={localePath(lang, "/rss.xml")}
+          class="inline-flex items-center gap-1.5 transition-colors hover:text-ink"
+        >
+          <Rss class="h-3.5 w-3.5" aria-hidden="true" /> RSS
+        </a>
+      </nav>
+    </div>
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-4 text-[0.64rem] uppercase tracking-[0.1em] text-muted">
       <p>
         © {year} {identity.name}
       </p>
-      <p>{lang === "id" ? "Yogyakarta, Indonesia" : "Yogyakarta, Indonesia"} · 07°47′S 110°22′E</p>
+      <p>Yogyakarta, Indonesia · 07°47′S 110°22′E</p>
     </div>
   </div>
 </footer>

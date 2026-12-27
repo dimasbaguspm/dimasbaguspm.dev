@@ -196,7 +196,7 @@ export const services: Service[] = [
     title: "Deployment & Website Care",
     tagline: "Launch it, then let us keep it online and healthy.",
     summary:
-      "Deploy and manage projects on a managed VPS, with ongoing website care from Rp 50.000/month: updates, backups, SSL, monitoring, and small changes.",
+      "Deploy on a managed VPS and keep your website secure, backed up, and online from Rp 50.000/month.",
     deliverables: [
       "VPS setup, domain, SSL, and environment",
       "Monitoring, security updates, and daily backups",

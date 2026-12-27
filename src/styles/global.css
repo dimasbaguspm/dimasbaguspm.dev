@@ -469,20 +469,17 @@ main,
 /* ---------- Footer ---------- */
 
 .site-footer {
-  background: var(--footer-bg);
-  color: var(--footer-ink);
-  border-top: 2px solid var(--accent);
+  background: transparent;
+  color: var(--ink);
 }
 
 .site-footer a {
-  color: var(--footer-muted);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--footer-muted) 45%, transparent);
-  text-underline-offset: 4px;
+  color: inherit;
+  text-decoration: none;
 }
 
 .site-footer a:hover {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 /* ---------- CV preview + print ---------- */

@@ -132,7 +132,7 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
           return (
             <a
               href={localePath(lang, `/services/${service.slug}`)}
-              class="group rounded-[18px_4px_18px_4px] border border-rule bg-surface/90 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-rule-strong hover:bg-surface"
+              class="group flex h-full flex-col rounded-[18px_4px_18px_4px] border border-rule bg-surface/90 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-rule-strong hover:bg-surface"
             >
               <div class="flex items-start justify-between gap-4">
                 <span class="inline-flex h-10 w-10 items-center justify-center rounded-[10px_2px_10px_2px] bg-[var(--signal-soft)] text-ink">
@@ -144,7 +144,7 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
                 {service.title}
               </h3>
               <p class="mt-2 text-[0.95rem] leading-relaxed text-muted">{service.summary}</p>
-              <span class="mt-5 inline-flex items-center gap-2 text-sm text-ink-soft">
+              <span class="mt-auto inline-flex items-center gap-2 pt-5 text-sm text-ink-soft">
                 {t("Learn more", "Lihat detail")}{" "}
                 <ArrowUpRight
                   class="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
