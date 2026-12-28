@@ -363,8 +363,9 @@ export const idContent: Content = {
     {
       slug: "snaptojson",
       name: "SnapToJSON",
-      summary: "SaaS yang bisa ubah screenshot dan snapshot jadi JSON yang rapi.",
-      stack: ["SaaS", "Aplikasi web"],
+      summary:
+        "API ekstraksi dokumen prabayar yang ubah struk, invoice, rekening koran, dan PDF jadi JSON tervalidasi lewat webhook atau long-poll, lengkap dengan console untuk proyek, schema, dan paket kredit IDR.",
+      stack: ["Go", "React", "MySQL"],
       links: [{ label: "Website", href: "https://snaptojson.com" }],
       featured: true,
     },

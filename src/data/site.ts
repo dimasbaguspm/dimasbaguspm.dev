@@ -413,8 +413,9 @@ export const projects: Project[] = [
   {
     slug: "snaptojson",
     name: "SnapToJSON",
-    summary: "A SaaS that turns screenshots and snapshots into structured JSON.",
-    stack: ["SaaS", "Web app"],
+    summary:
+      "Prepaid document-extraction API that turns receipts, invoices, bank statements, and PDFs into schema-validated JSON via webhooks or long-poll, with a console for projects, schemas, and IDR credit packs.",
+    stack: ["Go", "React", "MySQL"],
     links: [{ label: "Website", href: "https://snaptojson.com" }],
     featured: true,
   },
