@@ -459,6 +459,15 @@ export const projects: Project[] = [
     featured: true,
   },
   {
+    slug: "zonapublikasi",
+    name: "ZonaPublikasi",
+    summary:
+      "No-code AI static microsite builder for business profiles, events, invitations, and personal pages - self-contained HTML/CSS/JS sites from a short brief.",
+    stack: ["Go", "React", "MySQL", "S3"],
+    links: [{ label: "Website", href: "https://zonapublikasi.com" }],
+    featured: true,
+  },
+  {
     slug: "uncover64",
     name: "Uncover64",
     summary:

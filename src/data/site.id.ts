@@ -408,6 +408,15 @@ export const idContent: Content = {
       featured: true,
     },
     {
+      slug: "zonapublikasi",
+      name: "ZonaPublikasi",
+      summary:
+        "Pembuat microsite statis AI tanpa kode untuk profil usaha, acara, undangan, sampai halaman pribadi - jadi situs HTML/CSS/JS mandiri dari brief singkat.",
+      stack: ["Go", "React", "MySQL", "S3"],
+      links: [{ label: "Website", href: "https://zonapublikasi.com" }],
+      featured: true,
+    },
+    {
       slug: "uncover64",
       name: "Uncover64",
       summary:
