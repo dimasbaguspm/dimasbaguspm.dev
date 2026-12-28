@@ -414,20 +414,59 @@ export const projects: Project[] = [
     slug: "snaptojson",
     name: "SnapToJSON",
     summary:
-      "Prepaid document-extraction API that turns receipts, invoices, bank statements, and PDFs into schema-validated JSON via webhooks or long-poll, with a console for projects, schemas, and IDR credit packs.",
+      "Turns receipts, invoices, bank statements, and PDFs into structured JSON you can use in your app - with a console to manage projects, schemas, and prepaid credits.",
     stack: ["Go", "React", "MySQL"],
     links: [{ label: "Website", href: "https://snaptojson.com" }],
+    highlights: [
+      "Credits never expire; packs give one project a 30-day budget",
+      "First project gets a free 14-day trial: 100 credits ($0.10); paid packs replace the trial",
+      "Start a project from a preset, or add a preset to an existing project",
+      "Playground only shows presets added to that project",
+      "Edit schemas in a visual editor; admins can change a project's cover",
+    ],
     featured: true,
   },
   {
     slug: "spenicle",
     name: "Spenicle",
-    summary: "A self-hosted spending diary for tracking personal finances in one place.",
-    stack: ["TypeScript", "Self-hosted"],
+    summary:
+      "A self-hosted Go expense tracker: one binary, one SQLite file, one container. Capture fast, organize later with a double-entry ledger, budgets, and reports.",
+    stack: ["Go", "SQLite", "Self-hosted"],
     links: [
       { label: "GitHub", href: "https://github.com/dimasbaguspm/spenicle" },
       { label: "Demo", href: "http://dimasbaguspm.github.io/spenicle/" },
     ],
+    highlights: [
+      "Go expense tracker: one binary, one database file, one container",
+      "Capture by typing, photo, voice, statement, or email - organize later",
+      "Double-entry ledger with exact amounts; no deletes, only reverse or correct",
+      "Cards, paylater, loans, budgets, recurring plans, and reports",
+      "Mobile app, multiple databases, and agent support via MCP/OpenAPI",
+    ],
+    featured: true,
+  },
+  {
+    slug: "zonapublikasi",
+    name: "ZonaPublikasi",
+    summary:
+      "No-code AI builder that turns a short brief into a complete static website - for businesses, events, invitations, and personal pages.",
+    stack: ["Go", "React", "MySQL", "S3"],
+    links: [{ label: "Website", href: "https://zonapublikasi.com" }],
+    highlights: [
+      "AI site builder for small businesses, events, and wedding invitations",
+      "8 themes, 40 section layouts, 7 starter templates, and optional animated backgrounds",
+      "AI writes the content; the layout engine picks a fresh valid design each time, and reroll works without calling AI again",
+      "Never invents prices or addresses; up to 6 photos; reference links only inspire style, never copy code",
+      "Safe, self-contained static sites with admin template editing and live previews",
+    ],
+    featured: true,
+  },
+  {
+    slug: "noxis",
+    name: "Noxis",
+    summary: "Unified database governance and operations.",
+    stack: ["Go", "Self-hosted"],
+    links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/noxis" }],
     featured: true,
   },
   {
@@ -440,14 +479,6 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    slug: "noxis",
-    name: "Noxis",
-    summary: "Unified database governance and operations.",
-    stack: ["Go", "Self-hosted"],
-    links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/noxis" }],
-    featured: true,
-  },
-  {
     slug: "syntaxdiff",
     name: "SyntaxDiff",
     summary:
@@ -457,16 +488,7 @@ export const projects: Project[] = [
       { label: "GitHub", href: "https://github.com/dimasbaguspm/syntaxdiff" },
       { label: "Website", href: "https://syntaxdiff.dimasbaguspm.dev" },
     ],
-    featured: true,
-  },
-  {
-    slug: "zonapublikasi",
-    name: "ZonaPublikasi",
-    summary:
-      "No-code AI static microsite builder for business profiles, events, invitations, and personal pages - self-contained HTML/CSS/JS sites from a short brief.",
-    stack: ["Go", "React", "MySQL", "S3"],
-    links: [{ label: "Website", href: "https://zonapublikasi.com" }],
-    featured: true,
+    featured: false,
   },
   {
     slug: "uncover64",

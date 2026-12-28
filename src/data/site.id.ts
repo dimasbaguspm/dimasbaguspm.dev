@@ -364,28 +364,51 @@ export const idContent: Content = {
       slug: "snaptojson",
       name: "SnapToJSON",
       summary:
-        "API ekstraksi dokumen prabayar yang ubah struk, invoice, rekening koran, dan PDF jadi JSON tervalidasi lewat webhook atau long-poll, lengkap dengan console untuk proyek, schema, dan paket kredit IDR.",
+        "Ubah struk, invoice, rekening koran, dan PDF jadi JSON terstruktur buat dipakai di aplikasimu - dengan console buat kelola proyek, schema, dan kredit prabayar.",
       stack: ["Go", "React", "MySQL"],
       links: [{ label: "Website", href: "https://snaptojson.com" }],
+      highlights: [
+        "Kredit nggak pernah kedaluwarsa; pack kasih budget 30 hari untuk satu proyek",
+        "Proyek pertama dapat trial gratis 14 hari: 100 kredit ($0.10); paket berbayar menggantikan trial",
+        "Mulai proyek dari preset, atau tambahkan preset ke proyek yang sudah ada",
+        "Playground cuma nampilin preset yang ditambahkan ke proyek itu",
+        "Edit schema lewat editor visual; admin bisa ubah cover proyek",
+      ],
       featured: true,
     },
     {
       slug: "spenicle",
       name: "Spenicle",
-      summary: "Catatan pengeluaran self-hosted buat pantau uang pribadi di satu tempat.",
-      stack: ["TypeScript", "Self-hosted"],
+      summary:
+        "Pelacak pengeluaran self-hosted berbasis Go: satu binary, satu file SQLite, satu container. Catat cepat, rapikan belakangan dengan ledger double-entry, anggaran, dan laporan.",
+      stack: ["Go", "SQLite", "Self-hosted"],
       links: [
         { label: "GitHub", href: "https://github.com/dimasbaguspm/spenicle" },
         { label: "Demo", href: "http://dimasbaguspm.github.io/spenicle/" },
       ],
+      highlights: [
+        "Pelacak pengeluaran Go: satu binary, satu file database, satu container",
+        "Catat lewat ketik, foto, suara, rekening koran, atau email - rapikan belakangan",
+        "Ledger double-entry dengan nominal presisi; tanpa hapus, cuma reverse atau koreksi",
+        "Kartu, paylater, pinjaman, anggaran, rencana berulang, dan laporan",
+        "Aplikasi mobile, multi-database, dan dukungan agen lewat MCP/OpenAPI",
+      ],
       featured: true,
     },
     {
-      slug: "manhes",
-      name: "Manhes",
-      summary: "Library manga self-hosted yang ambil metadata dan chapter dari berbagai sumber.",
-      stack: ["Go", "Self-hosted"],
-      links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/manhes" }],
+      slug: "zonapublikasi",
+      name: "ZonaPublikasi",
+      summary:
+        "Pembuat situs statis AI tanpa kode yang mengubah brief singkat jadi website lengkap - buat usaha, acara, undangan, dan halaman pribadi.",
+      stack: ["Go", "React", "MySQL", "S3"],
+      links: [{ label: "Website", href: "https://zonapublikasi.com" }],
+      highlights: [
+        "Pembuat situs AI untuk usaha kecil, acara, dan undangan pernikahan",
+        "8 tema, 40 varian section, 7 template starter, dan background animasi opsional",
+        "AI nulis kontennya; mesin layout milih desain valid baru tiap generate, dan reroll jalan tanpa panggil AI lagi",
+        "Nggak pernah ngarang harga atau alamat; foto maksimal 6; link referensi cuma buat inspirasi gaya, bukan nyalin kode",
+        "Situs statis mandiri yang aman, dengan edit template admin dan live preview",
+      ],
       featured: true,
     },
     {
@@ -394,6 +417,14 @@ export const idContent: Content = {
       summary: "Tata kelola dan operasional database dalam satu tempat.",
       stack: ["Go", "Self-hosted"],
       links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/noxis" }],
+      featured: true,
+    },
+    {
+      slug: "manhes",
+      name: "Manhes",
+      summary: "Library manga self-hosted yang ambil metadata dan chapter dari berbagai sumber.",
+      stack: ["Go", "Self-hosted"],
+      links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/manhes" }],
       featured: true,
     },
     {
@@ -406,16 +437,7 @@ export const idContent: Content = {
         { label: "GitHub", href: "https://github.com/dimasbaguspm/syntaxdiff" },
         { label: "Website", href: "https://syntaxdiff.dimasbaguspm.dev" },
       ],
-      featured: true,
-    },
-    {
-      slug: "zonapublikasi",
-      name: "ZonaPublikasi",
-      summary:
-        "Pembuat microsite statis AI tanpa kode untuk profil usaha, acara, undangan, sampai halaman pribadi - jadi situs HTML/CSS/JS mandiri dari brief singkat.",
-      stack: ["Go", "React", "MySQL", "S3"],
-      links: [{ label: "Website", href: "https://zonapublikasi.com" }],
-      featured: true,
+      featured: false,
     },
     {
       slug: "uncover64",
