@@ -1,0 +1,20 @@
+---
+import type { ProjectKind } from "../data/site";
+
+interface Props {
+  kinds: ProjectKind[];
+  class?: string;
+}
+
+const labels: Record<ProjectKind, string> = {
+  saas: "SaaS",
+  "self-hosted": "Self-hosted",
+  private: "Private",
+};
+
+const { kinds, class: className } = Astro.props;
+---
+
+<span class:list={["project-kinds", className]}>
+  {kinds.map((kind) => labels[kind]).join(" · ")}
+</span>

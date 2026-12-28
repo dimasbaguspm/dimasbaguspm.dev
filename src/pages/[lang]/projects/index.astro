@@ -2,6 +2,7 @@
 import { ArrowRight, ExternalLink } from "@lucide/astro";
 import type { GetStaticPaths } from "astro";
 import Base from "../../../layouts/Base.astro";
+import ProjectKinds from "../../../components/ProjectKinds.astro";
 import { getContent, LANGS, localePath, normalizeLang } from "../../../data/site";
 import { breadcrumbSchema, personId, websiteSchema } from "../../../lib/schema";
 
@@ -14,8 +15,8 @@ const content = getContent(lang);
 const { identity, projects, site } = content;
 const title = `${t("Projects", "Proyek")} - ${identity.name}`;
 const description = t(
-  "Open-source and self-hosted projects by Dimas Bagus Prayogo Mukti: Spenicle, Manhes, Noxis, SyntaxDiff, Uncover64, Versaur, and BundleState.",
-  "Proyek open-source dan self-hosted buatan Dimas Bagus Prayogo Mukti: SnapToJSON, Spenicle, Manhes, Noxis, SyntaxDiff, Uncover64, Versaur, dan BundleState.",
+  "SaaS, self-hosted, and private projects by Dimas Bagus Prayogo Mukti: SnapToJSON, Spenicle, ZonaPublikasi, Noxis, Manhes, SyntaxDiff, Uncover64, Versaur, and BundleState.",
+  "Proyek SaaS, self-hosted, dan private buatan Dimas Bagus Prayogo Mukti: SnapToJSON, Spenicle, ZonaPublikasi, Noxis, Manhes, SyntaxDiff, Uncover64, Versaur, dan BundleState.",
 );
 const canonical = `${site.url}/${lang}/projects`;
 const jsonLd = {
@@ -77,8 +78,8 @@ const jsonLd = {
     </h1>
     <p class="mt-4 max-w-2xl text-[1rem] leading-relaxed text-ink-soft">
       {t(
-        "Self-hosted tools, developer utilities, and libraries I build and maintain. Everything is open source on GitHub.",
-        "Tools self-hosted, utilitas developer, dan library yang saya bangun dan rawat. Semua ada di GitHub dan bisa dipakai.",
+        "SaaS products, self-hosted tools, developer utilities, and libraries I build and maintain.",
+        "Produk SaaS, tools self-hosted, utilitas developer, dan library yang saya bangun dan rawat.",
       )}
     </p>
   </header>
@@ -100,6 +101,7 @@ const jsonLd = {
                   {project.name}
                 </a>
               </h2>
+              <ProjectKinds kinds={project.kinds} />
               <span class="tag">{project.stack.join(" / ")}</span>
             </div>
             <p class="mt-1.5 max-w-2xl text-[0.94rem] leading-relaxed text-ink-soft">

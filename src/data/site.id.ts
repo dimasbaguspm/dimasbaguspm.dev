@@ -366,6 +366,8 @@ export const idContent: Content = {
       summary:
         "Ubah struk, invoice, rekening koran, dan PDF jadi JSON terstruktur buat dipakai di aplikasimu - dengan console buat kelola proyek, schema, dan kredit prabayar.",
       stack: ["Go", "React", "MySQL"],
+
+      kinds: ["saas", "private"],
       links: [{ label: "Website", href: "https://snaptojson.com" }],
       highlights: [
         "Kredit nggak pernah kedaluwarsa; pack kasih budget 30 hari untuk satu proyek",
@@ -381,7 +383,9 @@ export const idContent: Content = {
       name: "Spenicle",
       summary:
         "Pelacak pengeluaran self-hosted berbasis Go: satu binary, satu file SQLite, satu container. Catat cepat, rapikan belakangan dengan ledger double-entry, anggaran, dan laporan.",
-      stack: ["Go", "SQLite", "Self-hosted"],
+      stack: ["Go", "SQLite"],
+
+      kinds: ["self-hosted"],
       links: [
         { label: "GitHub", href: "https://github.com/dimasbaguspm/spenicle" },
         { label: "Demo", href: "http://dimasbaguspm.github.io/spenicle/" },
@@ -401,6 +405,8 @@ export const idContent: Content = {
       summary:
         "Pembuat situs statis AI tanpa kode yang mengubah brief singkat jadi website lengkap - buat usaha, acara, undangan, dan halaman pribadi.",
       stack: ["Go", "React", "MySQL", "S3"],
+
+      kinds: ["saas", "private"],
       links: [{ label: "Website", href: "https://zonapublikasi.com" }],
       highlights: [
         "Pembuat situs AI untuk usaha kecil, acara, dan undangan pernikahan",
@@ -415,7 +421,9 @@ export const idContent: Content = {
       slug: "noxis",
       name: "Noxis",
       summary: "Tata kelola dan operasional database dalam satu tempat.",
-      stack: ["Go", "Self-hosted"],
+      stack: ["Go"],
+
+      kinds: ["self-hosted"],
       links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/noxis" }],
       featured: true,
     },
@@ -423,7 +431,9 @@ export const idContent: Content = {
       slug: "manhes",
       name: "Manhes",
       summary: "Library manga self-hosted yang ambil metadata dan chapter dari berbagai sumber.",
-      stack: ["Go", "Self-hosted"],
+      stack: ["Go"],
+
+      kinds: ["self-hosted"],
       links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/manhes" }],
       featured: true,
     },
@@ -433,6 +443,8 @@ export const idContent: Content = {
       summary:
         "Diff berbasis struktur sintaks untuk 36 bahasa, jalan di browser dan nggak ngirim data ke mana-mana.",
       stack: ["TypeScript", "Developer tools"],
+
+      kinds: ["self-hosted"],
       links: [
         { label: "GitHub", href: "https://github.com/dimasbaguspm/syntaxdiff" },
         { label: "Website", href: "https://syntaxdiff.dimasbaguspm.dev" },
@@ -445,6 +457,8 @@ export const idContent: Content = {
       summary:
         "Toolkit Base64 tanpa server - encode, decode, kompres, dan diff langsung di browser.",
       stack: ["TypeScript", "Privasi"],
+
+      kinds: ["self-hosted"],
       links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/uncover64" }],
       featured: false,
     },
@@ -453,6 +467,8 @@ export const idContent: Content = {
       name: "Versaur",
       summary: "Library komponen UI yang bisa dipakai di framework apa saja.",
       stack: ["TypeScript", "Design system"],
+
+      kinds: ["self-hosted"],
       links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/versaur" }],
       featured: false,
     },
@@ -462,6 +478,8 @@ export const idContent: Content = {
       summary:
         "Dashboard diagnostik SPA client-side tanpa konfigurasi buat bundle JavaScript dan TypeScript.",
       stack: ["TypeScript", "Developer tools"],
+
+      kinds: ["self-hosted"],
       links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/bundlestate" }],
       featured: false,
     },

@@ -33,12 +33,15 @@ export interface Experience {
   roles: ExperienceRole[];
 }
 
+export type ProjectKind = "saas" | "self-hosted" | "private";
+
 export interface Project {
   slug: string;
   name: string;
   summary: string;
   stack: string[];
   links: Link[];
+  kinds: ProjectKind[];
   highlights?: string[];
   featured: boolean;
 }
@@ -416,6 +419,8 @@ export const projects: Project[] = [
     summary:
       "Turns receipts, invoices, bank statements, and PDFs into structured JSON you can use in your app - with a console to manage projects, schemas, and prepaid credits.",
     stack: ["Go", "React", "MySQL"],
+
+    kinds: ["saas", "private"],
     links: [{ label: "Website", href: "https://snaptojson.com" }],
     highlights: [
       "Credits never expire; packs give one project a 30-day budget",
@@ -431,7 +436,9 @@ export const projects: Project[] = [
     name: "Spenicle",
     summary:
       "A self-hosted Go expense tracker: one binary, one SQLite file, one container. Capture fast, organize later with a double-entry ledger, budgets, and reports.",
-    stack: ["Go", "SQLite", "Self-hosted"],
+    stack: ["Go", "SQLite"],
+
+    kinds: ["self-hosted"],
     links: [
       { label: "GitHub", href: "https://github.com/dimasbaguspm/spenicle" },
       { label: "Demo", href: "http://dimasbaguspm.github.io/spenicle/" },
@@ -451,6 +458,8 @@ export const projects: Project[] = [
     summary:
       "No-code AI builder that turns a short brief into a complete static website - for businesses, events, invitations, and personal pages.",
     stack: ["Go", "React", "MySQL", "S3"],
+
+    kinds: ["saas", "private"],
     links: [{ label: "Website", href: "https://zonapublikasi.com" }],
     highlights: [
       "AI site builder for small businesses, events, and wedding invitations",
@@ -465,7 +474,9 @@ export const projects: Project[] = [
     slug: "noxis",
     name: "Noxis",
     summary: "Unified database governance and operations.",
-    stack: ["Go", "Self-hosted"],
+    stack: ["Go"],
+
+    kinds: ["self-hosted"],
     links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/noxis" }],
     featured: true,
   },
@@ -474,7 +485,9 @@ export const projects: Project[] = [
     name: "Manhes",
     summary:
       "A self-hosted manga library that scrapes metadata and chapters from multiple sources.",
-    stack: ["Go", "Self-hosted"],
+    stack: ["Go"],
+
+    kinds: ["self-hosted"],
     links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/manhes" }],
     featured: true,
   },
@@ -484,6 +497,8 @@ export const projects: Project[] = [
     summary:
       "Privacy-first, client-side syntax-aware diff for 36 languages. Diffs structure, not bytes - nothing leaves your machine.",
     stack: ["TypeScript", "Developer tools"],
+
+    kinds: ["self-hosted"],
     links: [
       { label: "GitHub", href: "https://github.com/dimasbaguspm/syntaxdiff" },
       { label: "Website", href: "https://syntaxdiff.dimasbaguspm.dev" },
@@ -496,6 +511,8 @@ export const projects: Project[] = [
     summary:
       "Zero-knowledge Base64 toolkit - encode, decode, compress, and diff entirely in your browser.",
     stack: ["TypeScript", "Privacy-first"],
+
+    kinds: ["self-hosted"],
     links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/uncover64" }],
     featured: false,
   },
@@ -504,6 +521,8 @@ export const projects: Project[] = [
     name: "Versaur",
     summary: "Framework-agnostic UI component library.",
     stack: ["TypeScript", "Design system"],
+
+    kinds: ["self-hosted"],
     links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/versaur" }],
     featured: false,
   },
@@ -513,6 +532,8 @@ export const projects: Project[] = [
     summary:
       "Zero-config, client-side SPA diagnostic dashboard for JavaScript and TypeScript bundles.",
     stack: ["TypeScript", "Developer tools"],
+
+    kinds: ["self-hosted"],
     links: [{ label: "GitHub", href: "https://github.com/dimasbaguspm/bundlestate" }],
     featured: false,
   },

@@ -1,6 +1,7 @@
 ---
 import { ArrowLeft, ExternalLink } from "@lucide/astro";
 import Base from "../../../layouts/Base.astro";
+import ProjectKinds from "../../../components/ProjectKinds.astro";
 import type { GetStaticPaths } from "astro";
 import { getContent, LANGS, localePath, normalizeLang } from "../../../data/site";
 import { breadcrumbSchema, personId, personSchema, websiteSchema } from "../../../lib/schema";
@@ -111,6 +112,14 @@ const jsonLd = {
         </p>
         <dl class="mt-4 space-y-4 text-sm">
           <div>
+            <dt class="text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-muted">
+              {t("Type", "Tipe")}
+            </dt>
+            <dd class="mt-2">
+              <ProjectKinds kinds={project.kinds} />
+            </dd>
+          </div>
+          <div class="border-t border-rule pt-4">
             <dt class="text-[0.62rem] font-extrabold uppercase tracking-[0.14em] text-muted">
               {t("Stack", "Stack")}
             </dt>

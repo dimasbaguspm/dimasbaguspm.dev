@@ -17,6 +17,7 @@ import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import BrandIcon from "../../components/BrandIcon.astro";
+import ProjectKinds from "../../components/ProjectKinds.astro";
 import { getContent, LANGS, localePath, normalizeLang } from "../../data/site";
 import { formatDate, getSortedPosts, isoDate, postPath } from "../../lib/posts";
 import {
@@ -212,7 +213,8 @@ const socialIcons: Record<string, "github" | "linkedin" | "x"> = {
             <span class="hidden pt-0.5 text-sm text-muted sm:block">0{index + 1}</span>
             <div>
               <h3 class="font-semibold tracking-tight group-hover:text-ink-soft">{project.name}</h3>
-              <p class="mt-1 text-sm text-muted">{project.stack.join(" · ")}</p>
+              <ProjectKinds kinds={project.kinds} class="mt-1 block" />
+              <p class="mt-0.5 text-sm text-muted">{project.stack.join(" · ")}</p>
             </div>
             <p class="text-[0.95rem] leading-relaxed text-muted">{project.summary}</p>
           </a>
