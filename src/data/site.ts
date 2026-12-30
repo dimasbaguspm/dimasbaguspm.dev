@@ -492,6 +492,23 @@ export const projects: Project[] = [
     featured: true,
   },
   {
+    slug: "murahga",
+    name: "murahga?",
+    summary:
+      "An Indonesian price tracker that answers 'murah gak sih?' before checkout - showing whether today's price is the lowest in 30 days, fair, or worth waiting for.",
+    stack: ["React Router", "TypeScript", "SQLite"],
+    kinds: ["saas", "private"],
+    links: [{ label: "Website", href: "https://murahga.dimasbaguspm.dev" }],
+    highlights: [
+      "Answers 'murah gak sih?' with 30-day low, fair, or wait-for-lower price signals",
+      "Daily WIB prices, 30-day charts, categories, and curated collections",
+      "Searchable product pages with short SKU codes and cached Shopee images",
+      "Private admin console for prices, catalog, collections, and TikTok-ready Studio cards",
+      "SSR React app with SQLite, Better Auth admin login, and instant public cache refresh",
+    ],
+    featured: false,
+  },
+  {
     slug: "syntaxdiff",
     name: "SyntaxDiff",
     summary:

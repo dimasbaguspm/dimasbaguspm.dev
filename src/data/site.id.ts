@@ -438,6 +438,23 @@ export const idContent: Content = {
       featured: true,
     },
     {
+      slug: "murahga",
+      name: "murahga?",
+      summary:
+        "Pelacak harga barang buat jawab 'murah gak sih?' sebelum checkout - nunjukin apakah harga hari ini termurah dalam 30 hari, wajar, atau sebaiknya tunggu dulu.",
+      stack: ["React Router", "TypeScript", "SQLite"],
+      kinds: ["saas", "private"],
+      links: [{ label: "Website", href: "https://murahga.dimasbaguspm.dev" }],
+      highlights: [
+        "Jawab 'murah gak sih?' dengan sinyal termurah 30 hari, wajar, atau tunggu dulu",
+        "Harga harian WIB, grafik 30 hari, kategori, dan koleksi pilihan",
+        "Halaman produk yang bisa dicari dengan kode SKU pendek dan gambar Shopee ter-cache",
+        "Console admin privat buat harga, katalog, koleksi, dan kartu Studio siap TikTok",
+        "Aplikasi React SSR dengan SQLite, login admin Better Auth, dan cache publik yang langsung refresh",
+      ],
+      featured: false,
+    },
+    {
       slug: "syntaxdiff",
       name: "SyntaxDiff",
       summary:
